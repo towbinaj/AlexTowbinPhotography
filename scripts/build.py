@@ -86,6 +86,18 @@ def parse_album(value: str) -> str:
     return v.split(";")[0].strip().strip("/")
 
 
+def mask_in_ci_logs(*values: str) -> None:
+    """Hide values from GitHub Actions logs (the repo is public, so its logs
+    are too). GitHub only masks a secret's exact value; the album token is
+    just part of ICLOUD_ALBUM and shows up in request URLs, e.g. in the
+    message of a failed request, so it is masked on its own."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    for v in values:
+        if v and len(v) >= 6:
+            print(f"::add-mask::{v}", flush=True)
+
+
 def _post(session: requests.Session, url: str, payload: dict, params: dict | None = None) -> requests.Response:
     last: Exception | None = None
     for attempt in range(4):
@@ -143,6 +155,7 @@ def fetch_cloudkit_album(token: str, session: requests.Session | None = None) ->
     name = (((res.get("share") or {}).get("fields") or {}).get("cloudkit.title") or {}).get("value", "")
     partition = access["databasePartition"].rstrip("/")
     query_url = f"{partition}/database/1/com.apple.photos.cloud/production/shared/records/query"
+    mask_in_ci_logs(access["token"])  # short-lived, but it's in every query URL
     params = {"remapEnums": "true", "sharing_url_key": token, "publicAccessAuthToken": access["token"]}
 
     assets: list[dict] = []
@@ -663,8 +676,10 @@ def json_ld(entries: list[dict], config: dict, r: dict, site_url: str, img_base:
         "image": images,
     }
     data = {k: v for k, v in data.items() if v is not None}
-    # Safe to inline in <script>: no "</" sequences survive.
-    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    # Safe to inline in <script>: no "<", ">" or "&" survive as such (so no
+    # "</script>" or "<!--" from a title can end or derail the element).
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    return text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
 # Titles and order live in a separate data repo (config "data_repo"), written
@@ -1507,6 +1522,7 @@ def main() -> int:
     config = json.loads((ROOT / "config.json").read_text())
     album = os.environ.get("ICLOUD_ALBUM") or os.environ.get("ICLOUD_ALBUM_TOKEN") or ""
     token = parse_album(album) if album.strip() else ""
+    mask_in_ci_logs(token)
 
     key = render_key(config)
     if args.demo:

@@ -353,6 +353,17 @@ a **main-page highlight**, and **check its location**. Agreed design:
 tests on every PR (`test.yml`, no secrets), a 404 page, alt text for
 untitled photos, self-hosted fonts. Docs refreshed.
 
+**Security review (2026-12-01, manual):** no exploitable issues found in
+the site, editor, data handling or workflows. Hardened three things: the
+album token (and CloudKit's short-lived access token) are masked in Actions
+logs with `::add-mask::` (`mask_in_ci_logs()`; GitHub only masks a secret's
+exact value, and the token is part of `ICLOUD_ALBUM` and of request URLs in
+error messages; the 3 failed runs still on GitHub leaked nothing); JSON-LD
+escapes every `<`, `>` and `&`; the editor refuses to run inside another
+site's frame. Accepted as is: `requirements.txt` uses `>=` (pinning would
+need upkeep); first-party Actions pinned by major tag; hidden photos are
+unlisted, not private (owner's choice).
+
 ## Open items / ideas
 1. ~~Google Search Console~~ Done 2026-11-27: verified as a URL-prefix
    property (`https://photo.alextowbin.com/`) with the file

@@ -4,6 +4,12 @@
 // Everything from the repo is untrusted: normalized by model.js, shown as text.
 (() => {
   "use strict";
+  // Never run inside another site's frame (a page could trick taps into
+  // Save or Publish). A meta CSP can't set frame-ancestors, so check here.
+  if (window.top !== window.self) {
+    document.documentElement.hidden = true;
+    return;
+  }
   const $ = (id) => document.getElementById(id);
   const M = window.EditModel, clean = window.cleanTitle;
   const KEY = "at-data-key", EXP = "at-data-key-exp", WARN_DAYS = 14;

@@ -1155,3 +1155,31 @@ def test_pages_use_self_hosted_fonts_only():
         assert "fonts/fonts.css" in text and "font-src 'self'" in text, f
     for name in __import__("re").findall(r'url\("([^"]+)"\)', css):
         assert (site / "fonts" / name).is_file(), name
+
+
+def test_json_ld_escapes_every_angle_bracket():
+    r = build.rights({"name": "Test Person"})
+    title = "<!--<script>A & B"
+    entries = [{"w": 3, "h": 4, "caption": title, "src": [{"url": "img/a-1.webp"}]}]
+    out = build.json_ld(entries, {"title": "T"}, r, "https://example.org")
+    assert "<" not in out and ">" not in out and "&" not in out
+    assert json.loads(out)["image"][0]["caption"] == title
+
+
+def test_album_token_is_masked_in_ci_logs(monkeypatch, capsys):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("ICLOUD_ALBUM", "https://photos.icloud.com/shared/album/1TESTtoken99")
+    monkeypatch.setattr(sys, "argv", ["build.py"])
+    seen = []
+    def fake_download(token, skip=None):
+        seen.append(capsys.readouterr().out)  # what was printed before any request
+        return []
+    monkeypatch.setattr(build, "download_album", fake_download)
+    assert build.main() == 1  # no photos: refuses to deploy
+    assert "::add-mask::1TESTtoken99" in seen[0]
+
+
+def test_masking_is_off_outside_ci(monkeypatch, capsys):
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    build.mask_in_ci_logs("1TESTtoken99")
+    assert capsys.readouterr().out == ""

@@ -353,6 +353,17 @@ a **main-page highlight**, and **check its location**. Agreed design:
 tests on every PR (`test.yml`, no secrets), a 404 page, alt text for
 untitled photos, self-hosted fonts. Docs refreshed.
 
+**Top 5 per collection (2026-12-02, owner's request):** `collections[].top`
+(up to `MAX_TOP` = 5 of the collection's own photos, in picked order;
+written only when non-empty). Editor: *Top 5 in “…”* checkbox on the photo
+screen (`fillTop()`; refused when 5 are picked; disabled while moving the
+photo to another collection), grid shows "· Top 5"; model `applyChange({top})`
+throws on a sixth, leaving a collection drops a photo from its top. Build:
+`load_collections()` keeps a valid `top`; `more_from()` shows favorites first
+(minus the shared photo and hidden ones) then fills with the following
+photos, 5 tiles (`MORE_COUNT`). Owner chose separate picks over "first 5 in
+order", and "other four + next" on a favorite's own page.
+
 **Polish (2026-12-02):** cross-document view transitions
 (`@view-transition`, type `page`; the header is named only during page
 changes so it never paints over the lightbox morph), `text-wrap: balance` /

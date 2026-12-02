@@ -136,6 +136,12 @@ background) and opens full screen.
   and whether the photo kept its **location** (yes/no only; coordinates are
   never published). Swipe or use the arrows for the next photo. **Save**
   commits to the data repository.
+- **Top 5:** for a photo in a collection, tick **Top 5 in “<collection>”**
+  to make it one of that collection's favorites (up to 5 per collection;
+  the note says how many are picked, and a sixth is refused until you untick
+  one). The favorites appear on **every share page in that collection**
+  (see *Share* below). The grid marks them "· Top 5". To pick favorites for
+  a photo's new collection, save the move first.
 - **Tags:** add tags to a photo from your **tag library** (type to pick an
   existing one; a new name asks before it's added, so the library stays
   tidy). The **Tags** button (top) manages the library: add, rename (applies
@@ -280,9 +286,13 @@ the photo's title and link filled in.
   phones; *Link copied* on computers). Each shown photo has its own page,
   `…/p/<photo id>/`, so a shared link previews that photo with its title (in
   iMessage, Instagram, email…). The page shows the print whole with a link
-  into the gallery and, for a photo in a collection, a row of up to four
-  more prints from it ("More from *Florence at Night*") with a link to the
-  whole series. It has no scripts, so link previewers see it as is. Pages
+  into the gallery and, for a photo in a collection, a row of five more
+  prints from it ("More from *Florence at Night*") with a link to the whole
+  series. The row shows the collection's **Top 5** favorites (picked in the
+  editor) in the order you picked them; on a favorite's own page it shows the
+  other four plus the next photo. Fewer than five picked (or a favorite
+  hidden): the gaps are filled with the photos that follow in the
+  collection's order. Share pages update at the next build. It has no scripts, so link previewers see it as is. Pages
   are made by the hourly build; a photo released since then shares the
   gallery link until the next build. Hidden photos get no page.
 - **Full-screen viewer:** the photo grows smoothly from its spot in the

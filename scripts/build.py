@@ -876,9 +876,11 @@ MAX_COLLECTION_NAME = 60
 
 
 def load_collections(path: Path = CURATION, known: set[str] | None = None) -> list[dict]:
-    """[{name, photos: [ids in order]}] from curation.json (set in the editor
-    app). Same rules as the page: names cleaned like titles (max 60), no
-    duplicate names, a photo in one collection at most, only known photos."""
+    """[{name, photos: [ids in order], top?: [ids]}] from curation.json (set
+    in the editor app). Same rules as the page: names cleaned like titles
+    (max 60), no duplicate names, a photo in one collection at most, only
+    known photos. `top`: up to MAX_TOP favorites from the collection's own
+    photos (shown on every share page in it); left out when there are none."""
     data = _read_json(path)
     raw = data.get("collections") if isinstance(data, dict) else None
     out, names, used = [], set(), set()
@@ -895,8 +897,13 @@ def load_collections(path: Path = CURATION, known: set[str] | None = None) -> li
                 ids.append(pid)
         if ids:
             names.add(name.lower())
-            out.append({"name": name, "photos": ids})
+            raw_top = c.get("top") if isinstance(c.get("top"), list) else []
+            top = list(dict.fromkeys(x for x in raw_top[:MAX_ORDER] if isinstance(x, str) and x in ids))[:MAX_TOP]
+            out.append({"name": name, "photos": ids, **({"top": top} if top else {})})
     return out
+
+
+MAX_TOP = 5  # favorites per collection (the editor's "Top 5"; MAX_TOP in model.js)
 
 
 def collection_slugs(collections: list[dict]) -> list[str]:
@@ -1116,18 +1123,24 @@ def sitemap_xml(site_url: str, entries: list[dict]) -> str:
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n'
 
 
-MORE_COUNT = 4
+MORE_COUNT = 5
 
 
 def more_from(pid: str, collections: list[dict], pages: dict[str, dict]) -> dict | None:
     """For a share page: the photo's collection and up to MORE_COUNT other
-    photos from it (the ones after it, wrapping round) that have pages."""
+    photos from it that have pages. The collection's favorites ("Top 5" in
+    the editor) come first, in the order picked; the rest are filled with the
+    photos after this one (wrapping round). So every share page in a
+    collection shows its favorites, and a favorite's own page shows the
+    other four plus the next photo."""
     for c, slug in zip(collections, collection_slugs(collections)):
         ids = c["photos"]
         if pid not in ids:
             continue
         i = ids.index(pid)
-        others = [x for x in ids[i + 1:] + ids[:i] if x in pages][:MORE_COUNT]
+        favorites = [x for x in c.get("top", []) if x != pid and x in pages]
+        following = [x for x in ids[i + 1:] + ids[:i] if x in pages and x not in favorites]
+        others = (favorites + following)[:MORE_COUNT]
         return {"name": c["name"], "slug": slug, "count": len(ids), "photos": [pages[x] for x in others]} if others else None
     return None
 

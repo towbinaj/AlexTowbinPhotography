@@ -222,7 +222,7 @@
       const cap = el("span", "cap" + (title ? "" : " untitled"), title || monthYear(p.taken));
       const c = M.collectionOf(doc, p.id);
       const star = doc.highlights.includes(p.id);
-      const meta = el("span", "meta mono" + (star ? " high" : ""), (star ? "★ " : "") + (c ? `${c.name} · ${c.pos}` : star ? "" : "—"));
+      const meta = el("span", "meta mono" + (star ? " high" : ""), (star ? "★ " : "") + (c ? `${c.name} · ${c.pos}${c.top ? " · Top 5" : ""}` : star ? "" : "—"));
       const pl = M.placeOf(doc, p), tg = doc.photo_tags[p.id] || [];
       const meta2 = el("span", "meta mono", [pl ? Meta.placeLabel(pl) : "", tg.length ? `${tg.length} tag${tg.length > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ") || "No location");
       a.append(frame, cap, meta, meta2);
@@ -244,7 +244,7 @@
   let pendingGps = false; // "Use photo GPS" tapped: drop the chosen place, use the automatic one
   function values() {
     const coll = $("f-coll").value === NEW ? M.cleanName($("f-newcoll").value, clean) : $("f-coll").value;
-    return { title: clean($("f-title").value), collection: coll, cpos: $("f-cpos").value, high: $("f-high").checked, mpos: $("f-mpos").value, shown: $("f-shown").checked, work: $("f-work").checked,
+    return { title: clean($("f-title").value), collection: coll, cpos: $("f-cpos").value, high: $("f-high").checked, top: $("f-top").checked, mpos: $("f-mpos").value, shown: $("f-shown").checked, work: $("f-work").checked,
       tags: pendingTags.join("\n"), place: (pendingGps ? "gps:" : "") + Meta.placeKey(pendingPlace) };
   }
   function dirty() { const v = values(); return !!base && Object.keys(v).some((k) => String(v[k]) !== String(base[k])); }
@@ -284,6 +284,8 @@
     $("f-newcoll").value = "";
     fillCollPos();
     $("f-high").checked = doc.highlights.includes(p.id);
+    $("f-top").checked = !!(c && c.top);
+    fillTop();
     $("f-shown").checked = M.isShown(doc, p);
     $("f-work").checked = M.onWork(doc, p);
     shownNote();
@@ -328,6 +330,7 @@
       if (v.collection) change.collectionPos = Number(v.cpos) || null;
     }
     if (v.high !== base.high) change.highlight = v.high;
+    if (v.top !== base.top) change.top = v.top;
     if (v.shown !== base.shown) change.shown = v.shown;
     if (v.work !== base.work) change.work = v.work;
     if (v.tags !== base.tags) change.tags = pendingTags.slice();
@@ -356,6 +359,23 @@
   });
   for (const id of ["f-title", "f-cpos", "f-high", "f-mpos", "f-newcoll"]) $(id).addEventListener("input", refreshSave);
   $("f-high").addEventListener("change", refreshSave);
+  // Top 5: the collection's favorites, shown on every share page in it.
+  // Only for the collection the photo is saved in (pick a new one, save, then tick).
+  function fillTop() {
+    const p = shown[current], c = p && M.collectionOf(doc, p.id), box = $("f-top"), note = $("f-top-note");
+    $("f-top-row").hidden = note.hidden = !c;
+    if (!c) { box.checked = false; return; }
+    const moving = $("f-coll").value !== c.name;
+    $("f-top-label").textContent = `Top 5 in “${c.name}”`;
+    if (moving) box.checked = c.top;
+    const full = !c.top && c.topCount >= M.MAX_TOP;
+    box.disabled = moving || (full && !box.checked);
+    const picked = c.topCount + (box.checked && !c.top ? 1 : 0) - (!box.checked && c.top ? 1 : 0);
+    note.textContent = moving ? "Save the new collection first, then pick its favorites."
+      : full && !box.checked ? `“${c.name}” already has ${M.MAX_TOP} favorites. Untick one of them to pick this.`
+      : `${picked} of ${M.MAX_TOP} picked · shown on every share page in this collection`;
+  }
+  $("f-top").addEventListener("change", () => { fillTop(); refreshSave(); });
   function shownNote() {
     const on = $("f-shown").checked, p = shown[current];
     const draftByDate = p && !doc.hidden.includes(p.id) && !doc.published.includes(p.id) && !M.isShown(doc, p);
@@ -394,7 +414,7 @@
     if (!keepTyped || !inp.value) inp.value = before + 1;
     $("f-mpos-of").textContent = `of ${shownList.length + 1}`;
   }
-  $("f-coll").addEventListener("change", () => { fillCollPos(); refreshSave(); if ($("f-coll").value === NEW) $("f-newcoll").focus(); });
+  $("f-coll").addEventListener("change", () => { fillCollPos(); fillTop(); refreshSave(); if ($("f-coll").value === NEW) $("f-newcoll").focus(); });
   $("back").addEventListener("click", () => { if (dirty() && !confirm("Discard unsaved changes?")) return; location.hash = ""; });
   $("prev").addEventListener("click", () => step(-1));
   $("next").addEventListener("click", () => step(1));

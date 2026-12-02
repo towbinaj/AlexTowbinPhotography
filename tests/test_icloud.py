@@ -353,8 +353,8 @@ def test_model_normalize_rejects_junk():
     d = _node_model("process.stdout.write(JSON.stringify(M.normalize(JSON.parse(process.argv[1]),cleanTitle)))",
                     json.dumps(raw))
     assert d == {"titles": {"a": "Shine a Light"}, "order": ["a", "b"],
-                 "collections": [{"name": "Chicago at Night", "photos": ["a", "b"]},
-                                 {"name": "Other", "photos": ["d"]}],
+                 "collections": [{"name": "Chicago at Night", "photos": ["a", "b"], "top": []},
+                                 {"name": "Other", "photos": ["d"], "top": []}],
                  "highlights": ["a"], "tags": [], "photo_tags": {}, "locations": {},
                  "hidden": [], "published": [], "on_work": [], "off_work": [], "no_place": []}
 
@@ -376,12 +376,12 @@ def test_model_apply_change_moves_between_collections_and_reorders():
     process.stdout.write(JSON.stringify(out));
     """
     a, b, c, rest, orig = _node_model(script)
-    assert a == [{"name": "One", "photos": ["a", "c"]}, {"name": "Two", "photos": ["b"]}]
-    assert b[0] == {"name": "One", "photos": ["c", "a"]}
-    assert c == [{"name": "One", "photos": ["c", "a"]}]
+    assert a == [{"name": "One", "photos": ["a", "c"], "top": []}, {"name": "Two", "photos": ["b"], "top": []}]
+    assert b[0] == {"name": "One", "photos": ["c", "a"], "top": []}
+    assert c == [{"name": "One", "photos": ["c", "a"], "top": []}]
     assert rest[0] == ["a"] and rest[1] == {"a": "Hello World"} and rest[2] == ["a", "b", "d", "c"]
     assert rest[3].startswith('Photo a: title "Hello World"') and "highlighted" in rest[3]
-    assert orig == [{"name": "One", "photos": ["a", "b", "c"]}]
+    assert orig == [{"name": "One", "photos": ["a", "b", "c"], "top": []}]
 
 
 def test_model_order_matches_build_rule():
@@ -517,9 +517,9 @@ def test_model_bulk_tags_collection_and_place():
     assert tags == ["Street", "Night", "Brand New"]
     assert ptags == {"a": ["Night", "Brand New"], "b": ["Night", "Brand New"], "x": ["Night", "Brand New"]}
     # b already in Series keeps its place; a and x are appended in the order given; empty "Old" is dropped
-    assert colls == [{"name": "Series", "photos": ["c", "b", "a", "x"]}]
+    assert colls == [{"name": "Series", "photos": ["c", "b", "a", "x"], "top": []}]
     assert locs == ["a", "b", "x"]
-    assert colls2 == [{"name": "Series", "photos": ["c", "b"]}] and locs2 == ["b"]
+    assert colls2 == [{"name": "Series", "photos": ["c", "b"], "top": []}] and locs2 == ["b"]
     assert msg == '3 photos: tags +Night; collection "Series"; location Florence, Italy'
     assert orig == {"a": ["Street"], "b": ["Night"]}
 
@@ -1097,7 +1097,7 @@ def test_model_rename_collection():
     process.stdout.write(JSON.stringify([ren.collections, dup, M.sameDoc(same, d), d.collections[0].name]));
     """
     colls, dup, same, orig = _node_model(script)
-    assert colls == [{"name": "Rome and Florence", "photos": ["a", "b"]}, {"name": "Greece", "photos": ["c"]}]
+    assert colls == [{"name": "Rome and Florence", "photos": ["a", "b"], "top": []}, {"name": "Greece", "photos": ["c"], "top": []}]
     assert "already a collection" in dup and same is True and orig == "Italy 2026"
 
 
@@ -1201,7 +1201,7 @@ def test_more_from_wraps_skips_unpaged_and_caps():
     pages = {i: _page_entry(i) for i in "abcdeg"}  # "f" has no share page (hidden)
     more = build.more_from("e", colls, pages)
     assert more["name"] == "Series" and more["slug"] == "series" and more["count"] == 7
-    assert [p["id"] for p in more["photos"]] == ["g", "a", "b", "c"]
+    assert [p["id"] for p in more["photos"]] == ["g", "a", "b", "c", "d"]
     assert build.more_from("x", colls, {"x": _page_entry("x")}) is None  # alone in its collection
     assert build.more_from("zz", colls, pages) is None  # in no collection
 
@@ -1229,3 +1229,56 @@ def test_share_pages_show_more_from_their_collection(tmp_path, monkeypatch):
     assert 'href="../../work/#collection-night-walks"' in first and "{{" not in first
     loose = (tmp_path / "_site" / "p" / ids[2] / "index.html").read_text()
     assert 'class="more"' not in loose and "{{" not in loose
+
+
+def test_more_from_puts_favorites_first():
+    ids = list("abcdefgh")
+    colls = [{"name": "Series", "photos": ids, "top": ["g", "b", "e", "a", "c"]}]
+    pages = {i: _page_entry(i) for i in ids}
+    pick = lambda pid, pg=pages: [p["id"] for p in build.more_from(pid, colls, pg)["photos"]]  # noqa: E731
+    assert pick("h") == ["g", "b", "e", "a", "c"]          # any photo: the five favorites, in picked order
+    assert pick("d") == ["g", "b", "e", "a", "c"]
+    assert pick("e") == ["g", "b", "a", "c", "f"]          # a favorite: the other four + the next photo
+    no_b = {k: v for k, v in pages.items() if k != "b"}    # a hidden favorite is skipped, gap filled
+    assert pick("h", no_b) == ["g", "e", "a", "c", "d"]
+    few = [{"name": "Series", "photos": ids, "top": ["f"]}]
+    assert [p["id"] for p in build.more_from("b", few, pages)["photos"]] == ["f", "c", "d", "e", "g"]
+
+
+def test_load_collections_keeps_valid_favorites(tmp_path):
+    cur = tmp_path / "c.json"
+    cur.write_text(json.dumps({"collections": [
+        {"name": "One", "photos": ["a", "b", "c", "d", "e", "f", "g"], "top": ["b", "zz", "b", 5, "c", "d", "e", "f", "g"]},
+        {"name": "Two", "photos": ["h"], "top": "junk"},
+        {"name": "Three", "photos": ["i"], "top": ["a"]}]}))   # "a" isn't in Three
+    out = build.load_collections(cur)
+    assert out[0]["top"] == ["b", "c", "d", "e", "f"]        # only its own photos, no repeats, at most 5
+    assert "top" not in out[1] and "top" not in out[2]
+
+
+def test_model_top_five_per_collection():
+    script = """
+    let d = M.normalize({collections:[{name:'One', photos:['a','b','c','d','e','f','g'], top:['b','x','b']},
+                                      {name:'Two', photos:['h']}]}, cleanTitle);
+    const n0 = d.collections.map((c) => c.top);
+    for (const id of ['c','d','e','f']) d = M.applyChange(d, {id, top:true}, cleanTitle);
+    const full = d.collections[0].top.slice();
+    let err = '';
+    try { M.applyChange(d, {id:'g', top:true}, cleanTitle); } catch (e) { err = e.message; }
+    const info = M.collectionOf(d, 'g');
+    const off = M.applyChange(d, {id:'c', top:false}, cleanTitle).collections[0].top;
+    const moved = M.applyChange(d, {id:'d', collection:'Two'}, cleanTitle);
+    const renamed = M.renameCollection(d, 'One', 'Uno', cleanTitle).collections[0].top;
+    const desc = M.describe(M.applyChange(d, {id:'c', top:false}, cleanTitle), d, 'c');
+    const ser = JSON.parse(M.serialize(d)).collections;
+    process.stdout.write(JSON.stringify([n0, full, err, info, off, moved.collections.map((c) => c.top), renamed, desc, ser]));
+    """
+    n0, full, err, info, off, moved, renamed, desc, ser = _node_model(script)
+    assert n0 == [["b"], []]
+    assert full == ["b", "c", "d", "e", "f"] and "already has 5 favorites" in err
+    assert info["top"] is False and info["topCount"] == 5
+    assert off == ["b", "d", "e", "f"]
+    assert moved == [["b", "c", "e", "f"], []]                # leaving a collection drops it from that top 5
+    assert renamed == ["b", "c", "d", "e", "f"]
+    assert 'top 5 in "One"' in desc
+    assert ser[0]["top"] == ["b", "c", "d", "e", "f"] and "top" not in ser[1]   # empty top isn't written

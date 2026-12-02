@@ -47,7 +47,8 @@ to Pages when R2 isn't configured. Photos are **never committed**.
   (site repo only, Actions: read and write) powers the app's *Publish now*
   (workflow_dispatch); keys can't have per-repo permissions, so never merge
   the two. Saves write `curation.json`
-  (`{titles, order, collections, highlights, tags, photo_tags, locations, on_work, off_work, no_place}`) there via the GitHub API; the page reads it live from
+  (`{titles, order, collections, highlights, tags, photo_tags, locations, on_work, off_work, no_place}`;
+  each collection is `{name, photos, top?}`, `top` = up to 5 favorites for share pages) there via the GitHub API; the page reads it live from
   raw.githubusercontent.com and the build bakes it in (CI checks it out into
   `data/`). Treat it as untrusted input (validate, render as text only). Unplaced (new) photos sort first. Titles are optional: untitled photos show the date. Apple
   captions/comments are not reachable through the public album link (tested).

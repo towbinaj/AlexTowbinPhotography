@@ -3,7 +3,8 @@
 //   {
 //     "titles":      { "<id>": "Title" },
 //     "order":       ["<id>", …],                       // main page order
-//     "collections": [{ "name": "Series", "photos": ["<id>", …] }],  // order within each
+//     "collections": [{ "name": "Series", "photos": ["<id>", …],     // order within each
+//                       "top": ["<id>", …] }],                   // up to 5 favorites (share pages)
 //     "highlights":  ["<id>", …],                        // home page + slideshow, in this order
 //     "tags":        ["Architecture", …],                // the tag library
 //     "photo_tags":  { "<id>": ["Architecture", …] },    // only names from the library
@@ -19,6 +20,7 @@
 (function (root) {
   "use strict";
   const MAX_ID = 64, MAX_LIST = 5000, MAX_COLLECTIONS = 100, MAX_NAME = 60, MAX_TAGS = 300, MAX_PHOTO_TAGS = 30;
+  const MAX_TOP = 5; // favorites per collection, shown on every share page in it
   const Meta = root.PhotoMeta || require("../meta.js");
   const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
   const okId = (id) => typeof id === "string" && id.length > 0 && id.length <= MAX_ID;
@@ -57,7 +59,8 @@
         const photos = idList(c.photos, inSome); // a photo belongs to one collection: first wins
         if (!photos.length) continue;
         names.add(name.toLowerCase());
-        collections.push({ name, photos });
+        const top = idList(c.top).filter((id) => photos.includes(id)).slice(0, MAX_TOP);
+        collections.push({ name, photos, top });
       }
     }
     const tags = [], lower = new Map();
@@ -105,7 +108,7 @@
   const copy = (doc) => ({
     titles: { ...doc.titles },
     order: doc.order.slice(),
-    collections: doc.collections.map((c) => ({ name: c.name, photos: c.photos.slice() })),
+    collections: doc.collections.map((c) => ({ name: c.name, photos: c.photos.slice(), top: (c.top || []).slice() })),
     highlights: doc.highlights.slice(),
     tags: doc.tags.slice(),
     photo_tags: Object.fromEntries(Object.entries(doc.photo_tags).map(([k, v]) => [k, v.slice()])),
@@ -187,7 +190,7 @@
   function collectionOf(doc, id) {
     for (const c of doc.collections) {
       const i = c.photos.indexOf(id);
-      if (i >= 0) return { name: c.name, pos: i + 1, size: c.photos.length };
+      if (i >= 0) return { name: c.name, pos: i + 1, size: c.photos.length, top: (c.top || []).includes(id), topCount: (c.top || []).length };
     }
     return null;
   }
@@ -210,13 +213,24 @@
       for (const c of out.collections) c.photos = c.photos.filter((x) => x !== id);
       if (name) {
         let c = out.collections.find((x) => x.name.toLowerCase() === name.toLowerCase());
-        if (!c) { c = { name, photos: [] }; out.collections.push(c); }
+        if (!c) { c = { name, photos: [], top: [] }; out.collections.push(c); }
         // Default: stay where it was if the collection didn't change, else go last.
         const want = change.collectionPos != null ? change.collectionPos
           : before && before.name === c.name ? before.pos : c.photos.length + 1;
         c.photos.splice(clampPos(want, c.photos.length + 1) - 1, 0, id);
       }
       out.collections = out.collections.filter((c) => c.photos.length);
+      for (const c of out.collections) c.top = c.top.filter((x) => c.photos.includes(x)); // left the collection: no longer a favorite there
+    }
+    if (has(change, "top")) {
+      // One of its collection's top 5 (shown on every share page in it).
+      // Newly picked goes last; a full set of 5 refuses a sixth.
+      const c = out.collections.find((x) => x.photos.includes(id));
+      if (c && !change.top) c.top = c.top.filter((x) => x !== id);
+      else if (c && change.top && !c.top.includes(id)) {
+        if (c.top.length >= MAX_TOP) throw new Error(`"${c.name}" already has ${MAX_TOP} favorites. Remove one first.`);
+        c.top.push(id);
+      }
     }
     if (has(change, "highlight")) {
       // Already highlighted: keep its place. Newly highlighted: goes last.
@@ -354,6 +368,7 @@
     else if (c0 && c1 && c0.pos !== c1.pos) parts.push(`#${c1.pos} in "${c1.name}"`);
     const h0 = before.highlights.includes(id), h1 = after.highlights.includes(id);
     if (h0 !== h1) parts.push(h1 ? "highlighted" : "highlight removed");
+    if (c0 && c1 && c0.name === c1.name && c0.top !== c1.top) parts.push(c1.top ? `top 5 in "${c1.name}"` : `removed from top 5 in "${c1.name}"`);
     const g0 = (before.photo_tags[id] || []).join(","), g1 = (after.photo_tags[id] || []).join(",");
     if (g0 !== g1) parts.push(g1 ? `tags ${(after.photo_tags[id] || []).join(", ")}` : "tags removed");
     const l0 = Meta.placeKey(before.locations[id]), l1 = Meta.placeKey(after.locations[id]);
@@ -376,14 +391,15 @@
   function serialize(doc) {
     const titles = Object.fromEntries(Object.keys(doc.titles).sort().map((k) => [k, doc.titles[k]]));
     const sortKeys = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
-    return JSON.stringify({ titles, order: doc.order, collections: doc.collections, highlights: doc.highlights,
+    const collections = doc.collections.map((c) => ({ name: c.name, photos: c.photos, ...((c.top || []).length ? { top: c.top } : {}) }));
+    return JSON.stringify({ titles, order: doc.order, collections, highlights: doc.highlights,
       tags: doc.tags, photo_tags: sortKeys(doc.photo_tags), locations: sortKeys(doc.locations),
       hidden: doc.hidden, published: doc.published, ...(doc.drafts_from ? { drafts_from: doc.drafts_from } : {}),
       ...(doc.on_work.length ? { on_work: doc.on_work } : {}), ...(doc.off_work.length ? { off_work: doc.off_work } : {}),
       ...(doc.no_place.length ? { no_place: doc.no_place } : {}) }, null, 2) + "\n";
   }
 
-  const api = { normalize, orderPhotos, collectionOf, applyChange, describe, serialize, cleanName, MAX_NAME,
+  const api = { MAX_TOP, normalize, orderPhotos, collectionOf, applyChange, describe, serialize, cleanName, MAX_NAME,
     addTag, renameTag, renameCollection, deleteTag, tagCounts, placesInUse, findTag, applyBulk, describeBulk, isShown, onWork, placeOf, isAutoPlace, mainPosFromShown,
     reorderMain, reorderCollection, reorderHighlights, sameDoc };
   root.EditModel = api;

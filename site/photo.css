@@ -44,13 +44,13 @@ main { flex: 1; display: flex; flex-direction: column; align-items: center; just
 .more-head em { font-style: italic; color: var(--accent); }
 .more-head a { color: var(--muted); }
 .more-head a:hover { color: var(--fg); }
-.more-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 24px); align-items: center; }
+.more-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 24px); align-items: center; }
 .more-ph { display: flex; justify-content: center; align-items: center; aspect-ratio: 1 / 1; background: rgba(242, 239, 232, .03);
   -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .more-ph img { display: block; max-width: 86%; max-height: 86%; width: auto; height: auto; object-fit: contain;
   pointer-events: none; -webkit-user-drag: none; transition: transform .5s cubic-bezier(.2, .7, .1, 1); }
 @media (hover: hover) { .more-ph:hover img { transform: scale(1.03); } }
-@media (max-width: 600px) { .more-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .more-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .more-ph img { transition: none; } }
 .count { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 footer { padding: 18px var(--pad) calc(18px + env(safe-area-inset-bottom)); color: var(--muted); border-top: 1px solid var(--line); text-align: center; }

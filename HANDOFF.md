@@ -353,6 +353,18 @@ a **main-page highlight**, and **check its location**. Agreed design:
 tests on every PR (`test.yml`, no secrets), a 404 page, alt text for
 untitled photos, self-hosted fonts. Docs refreshed.
 
+**Polish (2026-12-02):** cross-document view transitions
+(`@view-transition`, type `page`; the header is named only during page
+changes so it never paints over the lightbox morph), `text-wrap: balance` /
+`pretty`, one `:focus-visible` style. About shows the first highlight
+(`aboutPhoto()`; fallback first Work photo). Share pages get "More from
+<collection>" (`more_from()` / `more_html()`, up to 4 photos with pages,
+following the photo and wrapping; slugs from `collection_slugs()` = the
+slug rule in app.js). Lightbox shows "Part of <collection> · n of N"
+(`collLink()`; on Work it closes the viewer and selects the collection).
+Phone lightbox bar: credit under the count; below 380 px the count sits
+above the buttons.
+
 **Security review (2026-12-01, manual):** no exploitable issues found in
 the site, editor, data handling or workflows. Hardened three things: the
 album token (and CloudKit's short-lived access token) are masked in Actions

@@ -31,6 +31,7 @@ import shutil
 import sys
 import threading
 import time
+import unicodedata
 import urllib.parse
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass
@@ -898,6 +899,22 @@ def load_collections(path: Path = CURATION, known: set[str] | None = None) -> li
     return out
 
 
+def collection_slugs(collections: list[dict]) -> list[str]:
+    """Web-address names for collections (#collection-<slug>), the same as
+    the page makes them in app.js: accents dropped, lowercase, other
+    characters become "-", repeats get -2, -3…"""
+    out: list[str] = []
+    for c in collections:
+        folded = "".join(ch for ch in unicodedata.normalize("NFD", c["name"]) if not 0x300 <= ord(ch) <= 0x36F).lower()
+        slug = re.sub(r"^-+|-+$", "", re.sub(r"[^a-z0-9]+", "-", folded)) or "series"
+        n = 2
+        while slug in out:
+            slug = re.sub(r"-\d+$", "", slug) + f"-{n}"
+            n += 1
+        out.append(slug)
+    return out
+
+
 def load_highlights(path: Path = CURATION, known: set[str] | None = None) -> list[str]:
     """Photo ids featured in the main page's opening slideshow (editor app)."""
     data = _read_json(path)
@@ -1099,8 +1116,42 @@ def sitemap_xml(site_url: str, entries: list[dict]) -> str:
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n'
 
 
+MORE_COUNT = 4
+
+
+def more_from(pid: str, collections: list[dict], pages: dict[str, dict]) -> dict | None:
+    """For a share page: the photo's collection and up to MORE_COUNT other
+    photos from it (the ones after it, wrapping round) that have pages."""
+    for c, slug in zip(collections, collection_slugs(collections)):
+        ids = c["photos"]
+        if pid not in ids:
+            continue
+        i = ids.index(pid)
+        others = [x for x in ids[i + 1:] + ids[:i] if x in pages][:MORE_COUNT]
+        return {"name": c["name"], "slug": slug, "count": len(ids), "photos": [pages[x] for x in others]} if others else None
+    return None
+
+
+def more_html(more: dict | None, holder: str, img_base: str = "") -> str:
+    """The "More from <collection>" row of a share page (escaped; no scripts)."""
+    if not more:
+        return ""
+    esc = lambda v: html.escape(str(v), quote=True)  # noqa: E731
+    tiles = []
+    for e in more["photos"]:
+        src = e["src"][0]
+        tiles.append(f'      <a class="more-ph" href="../../p/{esc(e["id"])}/">'
+                     f'<img src="{esc(img_url(src["url"], img_base, "../../"))}" width="{esc(e["w"])}" height="{esc(e["h"])}" '
+                     f'alt="{esc(alt_text(e, holder))}" loading="lazy" draggable="false"></a>')
+    n = more["count"]
+    return ("  <section class=\"more\" aria-label=\"More from this collection\">\n"
+            f'    <div class="more-head"><h2>More from <em>{esc(more["name"])}</em></h2>'
+            f'<a class="mono" href="../../work/#collection-{esc(more["slug"])}">All {n} photograph{"s" if n != 1 else ""} →</a></div>\n'
+            '    <div class="more-row">\n' + "\n".join(tiles) + "\n    </div>\n  </section>")
+
+
 def photo_page(template: str, e: dict, config: dict, r: dict, site_url: str, og_size: tuple[int, int],
-               img_base: str = "") -> str:
+               img_base: str = "", more: dict | None = None) -> str:
     """HTML for p/<id>/: the photo, its title, place and date, and link-preview
     tags pointing at its own image. Everything from curation is escaped."""
     pid = e["id"]
@@ -1133,7 +1184,7 @@ def photo_page(template: str, e: dict, config: dict, r: dict, site_url: str, og_
         out = out.replace("{{" + k + "}}", html.escape(v, quote=True))
     if not counter:  # counting off: drop the pixel element entirely
         out = re.sub(r'\s*<img class="count"[^>]*>', "", out)
-    return out
+    return out.replace("{{MORE}}", more_html(more, r["holder"], img_base))
 
 
 def not_found_page(template: str, config: dict, r: dict, site_url: str) -> str:
@@ -1361,11 +1412,13 @@ def build(photos: list[Photo], config: dict, use_cache: bool = True, img_base: s
     # Share pages for shown photos (hidden ones get none).
     template = (OUT / "photo.html").read_text()
     (OUT / "photo.html").unlink()
+    pages = {e["id"]: e for e in entries if e.get("page")}
     for e in entries:
         if e.get("page"):
             d = OUT / "p" / e["id"]
             d.mkdir(parents=True, exist_ok=True)
-            (d / "index.html").write_text(photo_page(template, e, config, r, site_url, og_sizes[e["id"]], img_base))
+            more = more_from(e["id"], cfg["collections"], pages)
+            (d / "index.html").write_text(photo_page(template, e, config, r, site_url, og_sizes[e["id"]], img_base, more))
 
     # "Page not found" for any missing path (old links, renamed collections, removed photos).
     (OUT / "404.html").write_text(not_found_page((OUT / "404.html").read_text(), config, r, site_url))

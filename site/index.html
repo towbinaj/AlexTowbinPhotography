@@ -82,6 +82,11 @@
     <section class="about" id="about" data-pages="about">
       <h2 class="section-title">About</h2>
       <div class="about-text" id="about-text"></div>
+      <!-- The first highlight, shown whole beside the bio (filled by app.js). -->
+      <figure class="about-fig" id="about-fig" hidden>
+        <a class="about-print" id="about-print" href="{{ROOT}}work/"></a>
+        <figcaption class="mono" id="about-cap"></figcaption>
+      </figure>
       <div class="prints" id="prints" hidden>
         <h3 class="mono label">Prints &amp; inquiries</h3>
         <p id="prints-text"></p>
@@ -112,10 +117,10 @@
     <div class="lb-stage" id="lb-stage">
       <img id="lb-img" alt="">
     </div>
-    <div class="lb-info mono" id="lb-info" hidden></div>
+    <div class="lb-info mono" id="lb-info" hidden><span id="lb-info-text"></span><a class="lb-coll" id="lb-coll-m" href="#" hidden></a></div>
     <div class="lb-bar mono">
       <span class="lb-count"><span id="lb-count"></span><span class="lb-credit" id="lb-credit"></span></span>
-      <span class="lb-caption" id="lb-caption"></span>
+      <span class="lb-mid"><span class="lb-caption" id="lb-caption"></span><a class="lb-coll" id="lb-coll" href="#" hidden></a></span>
       <span class="lb-actions">
         <a id="lb-inquire" class="lb-link" href="#" hidden>Inquire</a>
         <button type="button" id="lb-share">Share</button>

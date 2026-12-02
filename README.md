@@ -245,7 +245,9 @@ section says where it appears):
   shown whole), each opening that series on Work. The menu link appears once
   a collection exists.
 - **About** (`/about/`): your bio (`about` in `config.json`) and **Prints &
-  inquiries**.
+  inquiries**, beside your first highlight shown whole as a framed print
+  (with its title and place; it links to the photo in the gallery). With no
+  highlights it shows the first photo on Work.
 
 Every page ends with a small **Copyright** block (notice, terms, contact).
 
@@ -269,14 +271,18 @@ the photo's title and link filled in.
   its own link (`…/work/#collection-florence-at-night`) to share. With no
   collections, nothing extra shows.
 - **Captions:** the full-screen viewer shows *title — place — date*
-  ("Negotiating Escape — Florence, Italy — Mar 2026"), place at
+  ("Negotiating Escape — Florence, Italy — Mar 2026") and, for a photo in a
+  collection, "Part of *Florence at Night* · 3 of 12" linking to that
+  collection (just the name when you're already viewing it), place at
   city/state/country level as plain text. Search engines also get the place
   and your tags (`contentLocation`, `keywords` in the JSON-LD).
 - **Share:** the full-screen viewer has a **Share** button (the share sheet on
   phones; *Link copied* on computers). Each shown photo has its own page,
   `…/p/<photo id>/`, so a shared link previews that photo with its title (in
   iMessage, Instagram, email…). The page shows the print whole with a link
-  into the gallery; it has no scripts, so link previewers see it as is. Pages
+  into the gallery and, for a photo in a collection, a row of up to four
+  more prints from it ("More from *Florence at Night*") with a link to the
+  whole series. It has no scripts, so link previewers see it as is. Pages
   are made by the hourly build; a photo released since then shares the
   gallery link until the next build. Hidden photos get no page.
 - **Full-screen viewer:** the photo grows smoothly from its spot in the
@@ -284,8 +290,14 @@ the photo's title and link filled in.
   swipe down to close. Each photo has its own shareable link (`#photo-…`).
 - **Loading and polish:** a blurred preview shows instantly while each image
   loads, plus subtle film grain.
+- **Page changes:** moving between Home, Work, Collections and About
+  cross-fades with the header staying put (Safari 18.2+, Chrome; other
+  browsers switch pages as before).
+- **Typesetting:** headings are balanced across lines and paragraphs never
+  end on a single word.
 - **Accessibility:** motion is turned off for visitors who ask for reduced
-  motion. Every photo has alt text: its title, or for untitled photos
+  motion. Every link and button shows a quiet outline when reached with the
+  keyboard. Every photo has alt text: its title, or for untitled photos
   "Photograph by Alex Towbin, <place>, <month>" (also helps image search).
 - **Page not found:** a missing address (an old link, a renamed collection,
   a removed photo) shows the site's own 404 page with links to Home, Work,

@@ -1183,3 +1183,49 @@ def test_masking_is_off_outside_ci(monkeypatch, capsys):
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     build.mask_in_ci_logs("1TESTtoken99")
     assert capsys.readouterr().out == ""
+
+
+def test_collection_slugs_match_the_page():
+    # Same rule as app.js: accents dropped, lowercase, other runs -> "-", repeats numbered.
+    names = [{"name": "Florence at Night"}, {"name": "Oía & Milos"}, {"name": "!!!"}, {"name": "Florence at-Night"}]
+    assert build.collection_slugs(names) == ["florence-at-night", "oia-milos", "series", "florence-at-night-2"]
+
+
+def _page_entry(pid, caption=""):
+    return {"id": pid, "w": 3000, "h": 2000, "caption": caption, "taken": "", "page": True,
+            "src": [{"url": f"img/{pid}-480.webp", "w": 480}, {"url": f"img/{pid}-960.webp", "w": 960}]}
+
+
+def test_more_from_wraps_skips_unpaged_and_caps():
+    colls = [{"name": "Other", "photos": ["x"]}, {"name": "Series", "photos": ["a", "b", "c", "d", "e", "f", "g"]}]
+    pages = {i: _page_entry(i) for i in "abcdeg"}  # "f" has no share page (hidden)
+    more = build.more_from("e", colls, pages)
+    assert more["name"] == "Series" and more["slug"] == "series" and more["count"] == 7
+    assert [p["id"] for p in more["photos"]] == ["g", "a", "b", "c"]
+    assert build.more_from("x", colls, {"x": _page_entry("x")}) is None  # alone in its collection
+    assert build.more_from("zz", colls, pages) is None  # in no collection
+
+
+def test_more_html_escapes_and_links():
+    more = {"name": 'Dusk <b>"x"</b>', "slug": "dusk-b-x-b", "count": 2, "photos": [_page_entry("b", "Second <i>")]}
+    out = build.more_html(more, "Test Person")
+    assert "<b>" not in out and "<i>" not in out and "Dusk &lt;b&gt;&quot;x&quot;&lt;/b&gt;" in out
+    assert 'href="../../p/b/"' in out and 'src="../../img/b-480.webp"' in out and 'alt="Second &lt;i&gt;"' in out
+    assert 'href="../../work/#collection-dusk-b-x-b"' in out and "All 2 photographs" in out
+    assert build.more_html(None, "Test Person") == ""
+
+
+def test_share_pages_show_more_from_their_collection(tmp_path, monkeypatch):
+    demo = build.demo_photos(3)
+    ids = [p.id for p in demo]
+    cur = tmp_path / "curation.json"
+    cur.write_text(json.dumps({"collections": [{"name": "Night Walks", "photos": ids[:2]}]}))
+    monkeypatch.setattr(build, "OUT", tmp_path / "_site")
+    real = build.load_collections
+    monkeypatch.setattr(build, "load_collections", lambda path=None, known=None: real(cur, known))
+    build.build(demo, {"name": "Test"}, use_cache=False)
+    first = (tmp_path / "_site" / "p" / ids[0] / "index.html").read_text()
+    assert "More from <em>Night Walks</em>" in first and f'href="../../p/{ids[1]}/"' in first
+    assert 'href="../../work/#collection-night-walks"' in first and "{{" not in first
+    loose = (tmp_path / "_site" / "p" / ids[2] / "index.html").read_text()
+    assert 'class="more"' not in loose and "{{" not in loose

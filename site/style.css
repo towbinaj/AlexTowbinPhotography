@@ -29,6 +29,11 @@ body {
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .mono { font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 400; }
+/* Typeset line breaks: headings balanced, paragraphs never end on one lonely word. */
+h1, h2, h3, .section-title, .hero-tag, .ccard .cname, .rights-notice { text-wrap: balance; }
+p { text-wrap: pretty; }
+/* Keyboard focus: one quiet outline for every link and button (mouse clicks show none). */
+a:focus-visible, button:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; border-radius: 1px; }
 ::selection { background: var(--accent); color: var(--bg); }
 
 /* Film grain */
@@ -157,6 +162,21 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .about .section-title { margin-bottom: clamp(24px, 4vh, 44px); }
 .about-text { display: grid; gap: .9em; max-width: 60ch; }
 .about-text p { margin: 0; font: 400 clamp(21px, 1.9vw, 28px)/1.36 var(--serif); letter-spacing: -.005em; }
+/* The first highlight beside the bio: a framed print shown whole, never cropped. */
+.about { display: grid; grid-template-columns: minmax(0, 60ch) minmax(0, 1fr); grid-template-areas: "title title" "text fig" "prints fig"; column-gap: clamp(40px, 6vw, 110px); align-items: start; }
+.about .section-title { grid-area: title; }
+.about-text { grid-area: text; }
+.about .prints { grid-area: prints; }
+.about-fig { grid-area: fig; margin: 0; position: sticky; top: 96px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.about-print { display: block; max-width: 100%; }
+.about-print img { display: block; max-width: 100%; max-height: min(64vh, 720px); width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 30px 60px rgba(0,0,0,.55)); opacity: 0; transition: opacity .8s ease; }
+.about-print img.loaded { opacity: 1; }
+.about-fig figcaption { color: var(--muted); text-align: center; text-wrap: balance; }
+@media (max-width: 900px) {
+  .about { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "text" "fig" "prints"; }
+  .about-fig { position: static; margin-top: clamp(36px, 6vh, 56px); }
+  .about-print img { max-height: 70svh; }
+}
 
 /* Footer marquee */
 .footer { border-top: 1px solid var(--line); margin-top: clamp(60px, 10vh, 120px); }
@@ -182,8 +202,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (max-width: 700px) { .rights { grid-template-columns: 1fr; gap: 8px; } }
 
 /* Discourage saving: no drag, no iOS long-press menu, no selection */
-.ph, .hero-media, .lb-stage { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.ph img, .hero-media img, .lb-stage img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
+.ph, .hero-media, .lb-stage, .about-print { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.ph img, .hero-media img, .lb-stage img, .about-print img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
 .lb-stage img { pointer-events: auto; }
 
 /* Lightbox */
@@ -195,7 +215,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .lb-info { display: none; padding: 4px var(--pad) 0; text-align: center; color: var(--fg); letter-spacing: .06em; line-height: 1.5; }
 @media (max-width: 600px) { .lb-info:not([hidden]) { display: block; } }
 .lb-credit { margin-left: 14px; color: var(--dim); }
-.lb-caption { text-align: center; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-mid { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.lb-caption { max-width: 100%; text-align: center; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* "Part of <collection> · 3 of 12": a quiet link to the rest of the series. */
+.lb-coll { max-width: 100%; color: var(--muted); font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+a.lb-coll[href]:hover { color: var(--fg); }
+.lb-coll em { font-style: normal; color: var(--accent); }
+.lb-info .lb-coll { display: block; margin-top: 4px; }
 .lb-actions { display: flex; justify-content: flex-end; gap: 22px; }
 .lb-actions .lb-link { color: var(--muted); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
 .lb-actions .lb-link:hover { color: var(--fg); }
@@ -203,7 +229,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .lb-actions button:hover { color: var(--fg); }
 @media (max-width: 600px) {
   .lb-bar { grid-template-columns: auto 1fr; }
-  .lb-caption { display: none; }
+  .lb-mid { display: none; }
+  .lb-count { line-height: 1.6; }
+  .lb-credit { display: block; margin-left: 0; white-space: nowrap; } /* "© name" on its own line under the count */
+  .lb-actions { gap: 16px; }
+}
+@media (max-width: 380px) { /* small phones: count above the buttons, buttons spread across */
+  .lb-bar { grid-template-columns: 1fr; gap: 8px; }
+  .lb-count { display: flex; gap: 12px; align-items: baseline; }
+  .lb-credit { display: inline; }
+  .lb-actions { justify-content: space-between; gap: 8px; }
   .lb-stage { padding-inline: 0; }
 }
 .lightbox.anim-in { animation: lbfade .35s ease; }
@@ -211,6 +246,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 ::view-transition-group(active-photo) { animation-duration: .55s; animation-timing-function: var(--ease); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+
+/* Moving between pages (Home, Work, Collections, About) cross-fades instead
+   of cutting; the header stays put. Browsers without support just switch
+   pages. Off for visitors who ask for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; types: page; }
+}
+/* Named only while changing pages, so it never paints over the photo viewer's own transition. */
+html:active-view-transition-type(page) .bar { view-transition-name: site-bar; }
+::view-transition-group(site-bar) { animation-duration: 0s; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

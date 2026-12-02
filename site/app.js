@@ -350,8 +350,9 @@
     // Museum-label style: title — place — date. Places are plain text (city/state/country).
     const label = [p.caption, window.PhotoMeta.placeLabel(p.place), monthYear(p.taken)].filter(Boolean).join(" — ");
     $("lb-caption").textContent = label;
-    $("lb-info").textContent = label; // phones: own line (the bar is too narrow)
-    $("lb-info").hidden = !label;
+    $("lb-info-text").textContent = label; // phones: own line (the bar is too narrow)
+    const inColl = collLink(p);
+    $("lb-info").hidden = !label && !inColl;
     if (printsEmail) $("lb-inquire").href = inquireHref(p);
     counter.event(`photo/${p.id}`, p.caption || monthYear(p.taken));
     history.replaceState(null, "", `#photo-${p.id}`);
@@ -359,6 +360,33 @@
       const n = photos[(current + d + photos.length) % photos.length];
       new Image().src = bestSrc(n, lbTargetWidth(n));
     }
+  }
+
+  // "Part of <collection> · 3 of 12" under the caption, linking to the series.
+  // Viewing inside that collection already, it's just the name (no link).
+  let photoColl = new Map(); // photo id -> its collection {name, slug, items}
+  function collLink(p) {
+    const c = photoColl.get(p.id);
+    for (const a of [$("lb-coll"), $("lb-coll-m")]) {
+      a.hidden = !c;
+      if (!c) continue;
+      const inside = PAGE === "work" && groups.hash() === "#collection-" + c.slug;
+      const em = document.createElement("em"); em.textContent = c.name;
+      a.replaceChildren(inside ? "" : "Part of ", em, inside ? "" : ` · ${c.items.indexOf(p) + 1} of ${c.items.length}`);
+      if (inside) { a.removeAttribute("href"); a.removeAttribute("data-slug"); }
+      else { a.href = `${ROOT}work/#collection-${c.slug}`; a.dataset.slug = c.slug; }
+    }
+    return !!c;
+  }
+  for (const a of [$("lb-coll"), $("lb-coll-m")]) {
+    a.addEventListener("click", (e) => {
+      const slug = a.dataset.slug;
+      if (!slug) { e.preventDefault(); return; }
+      if (PAGE !== "work") return; // other pages: a normal link to it on Work
+      e.preventDefault();
+      closePhoto(true); // no morph back: the gallery is about to change
+      groups.select(slug, true);
+    });
   }
 
   function openPhoto(i, fromImg) {
@@ -390,9 +418,9 @@
     if (document.startViewTransition && !reduceMotion) transition(go); else go();
   }
 
-  function closePhoto() {
+  function closePhoto(instant) {
     if (lb.hidden) return;
-    const target = tiles[current] && tiles[current].querySelector("img");
+    const target = instant === true ? null : tiles[current] && tiles[current].querySelector("img");
     const r = target && target.getBoundingClientRect();
     const visible = r && r.bottom > 0 && r.top < innerHeight;
     const hide = () => {
@@ -621,6 +649,18 @@
     $("colls-empty").hidden = list.length > 0;
   }
 
+  // About page: the first highlight (else the first photo on Work) beside the
+  // bio, shown whole, with its label and a link into the gallery.
+  function aboutPhoto(p) {
+    if (!p) return;
+    const link = $("about-print");
+    link.href = `${ROOT}work/#photo-${encodeURIComponent(p.id)}`;
+    link.setAttribute("aria-label", `View in the gallery: ${altText(p)}`);
+    link.replaceChildren(makeImg(p, "(max-width: 900px) 100vw, 45vw", true));
+    $("about-cap").textContent = [p.caption, window.PhotoMeta.placeLabel(p.place), monthYear(p.taken)].filter(Boolean).join(" — ");
+    $("about-fig").hidden = false;
+  }
+
   const cfgReady = fetch(ROOT + "config.json").then((r) => r.json()).catch(() => ({}));
   Promise.all([
     cfgReady,
@@ -647,10 +687,11 @@
     const wk = isObj(live) ? window.PhotoMeta.work(live) : null;
     workPhotos = photos = allPhotos.filter((p) => (wk ? window.PhotoMeta.onWork(p.id, p.added, wk) : !p.off_work));
     const collections = groups.parse(rawCollections);
+    photoColl = new Map(collections.flatMap((c) => c.items.map((p) => [p.id, c])));
     $("nav-collections").hidden = !collections.length;
     if (PAGE === "collections") { renderCollections(collections); return; }
-    if (PAGE === "about") return;
     const highlights = highlightsFrom(rawHighlights);
+    if (PAGE === "about") { aboutPhoto(highlights[0] || workPhotos[0]); return; }
     if (!workPhotos.length && !(PAGE === "home" && highlights.length) && !(PAGE === "work" && collections.length)) {
       $("empty").hidden = false; $("hero-media").hidden = true; return;
     }

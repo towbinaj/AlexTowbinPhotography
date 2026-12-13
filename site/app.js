@@ -27,7 +27,7 @@
   }
   for (const a of document.querySelectorAll("[data-nav]")) if (a.dataset.nav === PAGE) a.setAttribute("aria-current", "page");
   if (PAGE === "work") { // the full gallery's heading
-    const t = $("work-title"); t.textContent = "All "; const em = document.createElement("em"); em.textContent = "work"; t.appendChild(em);
+    const t = $("work-title"); t.textContent = "Highlights";
   }
 
   // ---------------- visitor counts (GoatCounter, optional) ----------------
@@ -63,7 +63,7 @@
 
   let photos = [];      // what the gallery shows (all, or one collection)
   let allPhotos = [];  // every photo shown on the site (collections, highlights, share pages)
-  let workPhotos = []; // the ones checked "On Work page" in the editor
+  let workPhotos = []; // the Highlights page (/work/): the ★ photos, in their order
   // Home: staggered columns. Work: justified rows (every photo in a row the
   // same height, widths from each photo's shape, never cropped).
   let view = PAGE === "work" ? "rows" : "stream";
@@ -169,13 +169,20 @@
       const p = typeof id === "string" && byId.get(id);
       if (p && !out.includes(p)) out.push(p);
     }
-    return out.slice(0, MAX_SLIDES);
+    return out;
+  }
+  // Home "Selected work": the first highlight, then a random 7 of the rest.
+  const HOME_COUNT = 8;
+  function homePicks(list) {
+    const rest = list.slice(1);
+    for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+    return list.slice(0, 1).concat(rest.slice(0, HOME_COUNT - 1));
   }
   function hero(highlights) {
     const media = $("hero-media");
-    $("hero-count").textContent = `${pad2(workPhotos.length)} photographs`;
-    const rest = workPhotos.slice(3).sort(() => Math.random() - 0.5);
-    const picks = highlights.length ? highlights : workPhotos.slice(0, 3).concat(rest).slice(0, 6);
+    $("hero-count").textContent = `${pad2(allPhotos.length)} photographs`;
+    const rest = allPhotos.slice(3).sort(() => Math.random() - 0.5);
+    const picks = highlights.length ? highlights.slice(0, MAX_SLIDES) : allPhotos.slice(0, 3).concat(rest).slice(0, 6);
     const slides = picks.map((p, i) => {
       const s = document.createElement("div"); s.className = "slide";
       s.appendChild(makeImg(p, "(max-width: 860px) 100vw, 45vw", i === 0));
@@ -597,7 +604,7 @@
         b.addEventListener("click", () => api.select(slug, true));
         nav.appendChild(b);
       };
-      add("All", null, workPhotos.length);
+      add("Highlights", null, workPhotos.length);
       for (const c of list) add(c.name, c.slug, c.items.length);
     }
     const api = {
@@ -656,7 +663,7 @@
     $("colls-empty").hidden = list.length > 0;
   }
 
-  // About page: the first highlight (else the first photo on Work) beside the
+  // About page: the first highlight (else the first photo) beside the
   // bio, shown whole, with its label and a link into the gallery.
   function aboutPhoto(p) {
     if (!p) return;
@@ -688,27 +695,26 @@
     // Image paths in photos.json are relative to the site root.
     for (const p of listed) for (const s of p.src || []) if (!/^(https?:|\/)/.test(s.url)) s.url = ROOT + s.url;
     allPhotos = listed.filter((p) => (vis ? window.PhotoMeta.isShown(p.id, p.added, vis) : !p.draft));
-    // The Work page's "All" list: only photos checked "On Work page" (live
-    // rule, else the flag baked in at build). The rest still appear in their
-    // collection, as highlights and on their share pages.
-    const wk = isObj(live) ? window.PhotoMeta.work(live) : null;
-    workPhotos = photos = allPhotos.filter((p) => (wk ? window.PhotoMeta.onWork(p.id, p.added, wk) : !p.off_work));
+    // The Highlights page (/work/): the ★ photos in their own order (set in
+    // the editor). The rest appear in their collection and on share pages.
+    const highlights = highlightsFrom(rawHighlights);
+    workPhotos = photos = highlights;
     const collections = groups.parse(rawCollections);
     photoColl = new Map(collections.flatMap((c) => c.items.map((p) => [p.id, c])));
     $("nav-collections").hidden = !collections.length;
     if (PAGE === "collections") { renderCollections(collections); return; }
-    const highlights = highlightsFrom(rawHighlights);
-    if (PAGE === "about") { aboutPhoto(highlights[0] || workPhotos[0]); return; }
-    if (!workPhotos.length && !(PAGE === "home" && highlights.length) && !(PAGE === "work" && collections.length)) {
+    if (PAGE === "about") { aboutPhoto(highlights[0] || allPhotos[0]); return; }
+    if (!allPhotos.length || (PAGE === "work" && !workPhotos.length && !collections.length)) {
       $("empty").hidden = false; $("hero-media").hidden = true; return;
     }
     if (PAGE === "home") {
-      // Home: the intro, the slideshow, and the highlighted photos (or, with
-      // none marked yet, the first few), with a link to all the work.
+      // Home: the intro, the slideshow, and 8 highlights (the first one, then
+      // a random 7; with none starred yet, the first few photos), with a link
+      // to the Highlights page.
       hero(highlights);
-      photos = highlights.length ? highlights : workPhotos.slice(0, 9);
-      const more = `View all ${workPhotos.length} photographs →`;
-      $("view-all").textContent = "View all work →"; $("view-all-2").textContent = more;
+      photos = highlights.length ? homePicks(highlights) : allPhotos.slice(0, HOME_COUNT);
+      $("view-all").textContent = "View all highlights →";
+      $("view-all-2").textContent = highlights.length > photos.length ? `View all ${highlights.length} highlights →` : "View all highlights →";
     }
     buildTiles();
     lastW = masonry.clientWidth;

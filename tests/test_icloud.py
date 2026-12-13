@@ -524,54 +524,24 @@ def test_model_bulk_tags_collection_and_place():
     assert orig == {"a": ["Street"], "b": ["Night"]}
 
 
-# ---- on the Work page: on_work / off_work / new photos start off (site/meta.js <-> build.py) ----
+# ---- highlights: the Highlights page order (editor "Highlights No.") ----
 
-WORK_DATA = {"on_work": ["new-on", "both"], "off_work": ["old-off", "both"]}
-WORK_CASES = [  # (id, added)
-    ("old", "2026-11-01T10:00:00Z"), ("old-off", "2026-11-01T10:00:00Z"), ("new", "2026-11-26T18:30:00Z"),
-    ("new-on", "2026-12-01T00:00:00Z"), ("both", "2026-12-01T00:00:00Z"), ("just-before", "2026-11-26T18:29:59Z"),
-    ("noadded", ""), ("junk", "yesterday"), ("offset", "2026-11-26T13:30:00-05:00"),
-]
-
-
-def test_on_work_matches_js_and_rules(tmp_path):
-    import shutil, subprocess
-    cur = tmp_path / "curation.json"
-    cur.write_text(json.dumps(WORK_DATA))
-    w = build.work(cur)
-    py = [build.on_work(i, a, w) for i, a in WORK_CASES]
-    assert dict(zip([i for i, _ in WORK_CASES], py)) == {
-        "old": True, "old-off": False, "new": False, "new-on": True, "both": False, "just-before": True,
-        "noadded": True, "junk": True, "offset": False}
-    bad = tmp_path / "bad.json"
-    bad.write_text(json.dumps({"on_work": "x", "off_work": [1]}))
-    assert [build.on_work(i, a, build.work(bad)) for i, a in WORK_CASES][:2] == [True, True]
-    node = shutil.which("node")
-    if not node:
-        return
-    root = Path(__file__).resolve().parent.parent
-    script = ("require(process.argv[1]);const M=require(process.argv[2]);const [d,c]=JSON.parse(process.argv[3]);"
-              "const w=M.work(d);process.stdout.write(JSON.stringify(c.map(([i,a])=>M.onWork(i,a,w))));")
-    out = subprocess.run([node, "-e", script, str(root / "site" / "titlecase.js"), str(root / "site" / "meta.js"),
-                          json.dumps([WORK_DATA, WORK_CASES])], capture_output=True, text=True, check=True).stdout
-    assert json.loads(out) == py
-
-
-def test_model_work_checkmark():
+def test_model_highlight_position():
     script = """
-    let d = M.normalize({}, cleanTitle);
-    const p = {id:'n', added:'2026-12-01T00:00:00Z'}, q = {id:'o', added:'2026-01-01T00:00:00Z'};
-    const before = [M.onWork(d, p), M.onWork(d, q)];
-    const on = M.applyChange(d, {id:'n', work:true}, cleanTitle);
-    const off = M.applyBulk(on, ['n','o'], {work:false}, cleanTitle);
-    process.stdout.write(JSON.stringify([before, M.onWork(on, p), on.on_work, off.on_work, off.off_work,
-      [M.onWork(off, p), M.onWork(off, q)], M.describe(d, on, 'n'), M.describeBulk(['n','o'], {work:false}),
-      JSON.parse(M.serialize(d)).on_work === undefined]));
+    let d = M.normalize({highlights:['a','b','c'], on_work:['a'], off_work:['z']}, cleanTitle);
+    const moved = M.applyChange(d, {id:'c', highlightPos:1}, cleanTitle);
+    const added = M.applyChange(d, {id:'n', highlight:true, highlightPos:2}, cleanTitle);
+    const clamped = M.applyChange(d, {id:'a', highlightPos:99}, cleanTitle);
+    const notStar = M.applyChange(d, {id:'x', highlightPos:1}, cleanTitle);
+    const ser = JSON.parse(M.serialize(moved));
+    process.stdout.write(JSON.stringify([moved.highlights, added.highlights, clamped.highlights, notStar.highlights,
+      M.describe(d, moved, 'c'), M.describe(d, added, 'n'), [ser.on_work, ser.off_work]]));
     """
-    before, on_p, on_list, off_on, off_off, after, msg, bmsg, no_key = _node_model(script)
-    assert before == [False, True] and on_p is True and on_list == ["n"]
-    assert off_on == [] and off_off == ["n", "o"] and after == [False, False]
-    assert msg == "Photo n: on Work page" and bmsg == "2 photos: off Work page" and no_key
+    moved, added, clamped, not_star, msg, msg_new, kept = _node_model(script)
+    assert moved == ["c", "a", "b"] and added == ["a", "n", "b", "c"] and clamped == ["b", "c", "a"]
+    assert not_star == ["a", "b", "c"]          # not starred: a position does nothing
+    assert msg == "Photo c: highlight #1" and msg_new == "Photo n: highlighted #2"
+    assert kept == [["a"], ["z"]]               # old Work checkmark data is left as saved
 
 
 # ---- show on site: hidden / published / drafts_from (site/meta.js <-> build.py) ----
@@ -751,25 +721,6 @@ def test_share_page_pixel_only_when_counting():
     off = build.photo_page(template, e, {"name": "Test Person"}, r, "", (10, 10))
     assert '<img class="count" src="https://testsite.goatcounter.com/count?p=/p/abc123/&amp;t=A%20%22quoted%22%20%3Ctitle%3E' in on
     assert "goatcounter.com/count" not in off and 'class="count"' not in off and "{{" not in off
-
-
-def test_main_page_number_counts_only_shown_photos():
-    # Main order: h1 and h2 are hidden (new uploads sort first), the rest shown.
-    script = """
-    const main = ['h1','h2','a','b','c','d'];
-    const shownId = (x) => !x.startsWith('h');
-    const pos = (id, n) => M.mainPosFromShown(main, shownId, id, n);
-    const place = (id, n) => { const ids = main.filter((x) => x !== id); ids.splice(pos(id, n) - 1, 0, id); return ids.join(''); };
-    process.stdout.write(JSON.stringify([place('d', 1), place('a', 4), place('b', 2), place('c', 99), place('h1', 2),
-      M.mainPosFromShown(['h1'], shownId, 'x', 3)]));
-    """
-    d_first, a_last, b_same, c_clamped, h1_second, none_shown = _node_model(script)
-    assert d_first == "h1h2dabc"      # No. 1 = before the first shown photo, hidden ones stay ahead
-    assert a_last == "h1h2bcda"       # No. 4 of 4 = after the last shown photo
-    assert b_same == "h1h2abcd"       # unchanged position
-    assert c_clamped == "h1h2abdc"    # beyond the end = last
-    assert h1_second == "h2ah1bcd"    # a hidden photo being released lands at No. 2 among shown ones
-    assert none_shown == 1
 
 
 def test_model_reorder_and_undo_check():

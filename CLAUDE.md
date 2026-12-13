@@ -58,15 +58,17 @@ to Pages when R2 isn't configured. Photos are **never committed**.
 - **Show on site:** `hidden` / `published` / `drafts_from` in curation.json;
   photos added between `drafts_from` and `DRAFTS_UNTIL` (2026-11-26) started
   hidden. Owner then went **site-first**: photos added later appear at once
-  (still opt-in for the Work page; Hide pulls one back). Hidden =
+  (not starred, so not on the Highlights page; Hide pulls one back). Hidden =
   unlisted, not private (owner chose instant release over privacy): still in
   photos.json with `draft: true`, but left out of the gallery, JSON-LD and
   og image. Rule in `site/meta.js` `isShown()` = `is_shown()` in build.py.
-- **On Work page is opt-in** (owner chose): the editor's *On Work page*
-  checkmark (`on_work` / `off_work`). Photos added to the album after
-  `WORK_FROM` (2026-11-26) start off Work; earlier ones stay on. Off-Work
-  photos still appear in their collection, as highlights and on share pages.
-  Rule in `site/meta.js` `onWork()` = `on_work()` in build.py.
+- **Highlights page = the ★ photos** (owner chose, 2026-12-13). The page at
+  `/work/` is called **Highlights** and shows the starred photos in their
+  order; the old *On Work page* checkmark (`on_work` / `off_work`, still in
+  curation.json, ignored) was retired. Unstarred photos still appear in
+  their collection and on share pages. Home "Selected work" = the first
+  highlight, then a random 7 of the rest (`homePicks()` in app.js); the
+  slideshow is the first 12.
 - **Locations are city / state-region / country only** (owner's rule). Never
   store or publish coordinates or anything finer; picks come from the
   built-in GeoNames list so names stay standard. The `located` flag (photo

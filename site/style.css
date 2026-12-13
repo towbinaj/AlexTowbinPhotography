@@ -152,6 +152,19 @@ a:focus-visible, button:focus-visible { outline: 1px solid var(--accent); outlin
 }
 .ph .meta { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; color: var(--muted); }
 .ph .meta .cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph .meta .cap-p { color: #6f6c65; } /* between --dim and --muted: quieter than the title, still legible */
+.masonry.rows .cap-p { display: none; } /* Work rows: too narrow; the lightbox shows it */
+.ph .meta .cap-p::before { content: " · "; }
+/* Home on phones: two narrow columns; the label stacks title over place. */
+@media (max-width: 599px) {
+  .masonry.stream { --gap: 12px; }
+  .masonry.stream .col:nth-child(2) { margin-top: 56px; }
+  .masonry.stream .meta { padding-top: 7px; font-size: 10px; }
+  .masonry.stream .meta > span:first-child { display: none; }
+  .masonry.stream .cap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .masonry.stream .cap > span { overflow: hidden; text-overflow: ellipsis; }
+  .masonry.stream .cap-p::before { content: none; }
+}
 .ph:focus-visible { outline: 1px solid var(--fg); outline-offset: 4px; }
 .empty { color: var(--muted); padding: 80px 0; text-align: center; }
 

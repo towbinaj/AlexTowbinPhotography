@@ -74,6 +74,9 @@ supported as a fallback, which `download_album()` picks from the token shape.
   prints (`object-fit: contain`). On phones the print sits above the name.
 - **Home gallery (stream):** a masonry layout with per-column parallax drift
   and clip-path reveal on scroll.
+  Two columns on phones too (2026-12-13; was one tall column), labels
+  stacked title over place. Tile labels show the place on Home only; Work
+  rows are too narrow (the lightbox already shows title — place — month).
 - **Work gallery (rows):** justified rows (`rowsLayout()` in app.js): equal
   height per row, widths from aspect ratio, no cropping; target row height
   by width (`rowHeight()`). The old Stream/Index toggle was removed.

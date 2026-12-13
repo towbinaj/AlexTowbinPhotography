@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="{{ROOT}}style.css">
   <script type="application/ld+json">{{JSONLD}}</script>
 </head>
-<!-- One template, four pages (built by scripts/build.py): home, work,
+<!-- One template, four pages (built by scripts/build.py): home, highlights,
      collections, about. data-pages on each section says where it appears. -->
 <body data-page="{{PAGE}}" data-root="{{ROOT}}">
   <div class="grain" aria-hidden="true"></div>
@@ -39,7 +39,7 @@
   <header class="bar">
     <a class="bar-name" href="{{ROOT}}" id="bar-name"></a>
     <nav class="bar-nav">
-      <a href="{{ROOT}}work/" data-nav="work">Highlights</a>
+      <a href="{{ROOT}}highlights/" data-nav="highlights">Highlights</a>
       <a href="{{ROOT}}collections/" data-nav="collections" id="nav-collections" hidden>Collections</a>
       <a href="{{ROOT}}about/" data-nav="about" id="nav-about">About</a>
       <a id="nav-insta" href="#" target="_blank" rel="noopener" hidden>Instagram <span class="arr">↗</span></a>
@@ -62,21 +62,21 @@
       </div>
     </section>
 
-    <section class="work" id="work" aria-label="Photographs" data-pages="home work">
+    <section class="work" id="work" aria-label="Photographs" data-pages="home highlights">
       <div class="work-head">
         <h2 class="section-title" id="work-title">Selected <em>work</em></h2>
-        <a class="view-all mono" id="view-all" href="{{ROOT}}work/" data-pages="home">View all highlights →</a>
-        <nav class="collections mono" id="collections" aria-label="Collections" hidden data-pages="work"></nav>
+        <a class="view-all mono" id="view-all" href="{{ROOT}}highlights/" data-pages="home">View all highlights →</a>
+        <nav class="collections mono" id="collections" aria-label="Collections" hidden data-pages="highlights"></nav>
       </div>
       <div class="masonry" id="masonry"></div>
       <p class="empty mono" id="empty" hidden>New photographs coming soon.</p>
-      <p class="more-link" data-pages="home"><a class="mono" id="view-all-2" href="{{ROOT}}work/">View all highlights →</a></p>
+      <p class="more-link" data-pages="home"><a class="mono" id="view-all-2" href="{{ROOT}}highlights/">View all highlights →</a></p>
     </section>
 
     <section class="colls" id="colls" aria-label="Collections" data-pages="collections">
       <h2 class="section-title">Collections</h2>
       <div class="cgrid" id="cgrid"></div>
-      <p class="empty mono" id="colls-empty" hidden>Collections are coming soon. <a href="{{ROOT}}work/">See the highlights →</a></p>
+      <p class="empty mono" id="colls-empty" hidden>Collections are coming soon. <a href="{{ROOT}}highlights/">See the highlights →</a></p>
     </section>
 
     <section class="about" id="about" data-pages="about">
@@ -84,7 +84,7 @@
       <div class="about-text" id="about-text"></div>
       <!-- The first highlight, shown whole beside the bio (filled by app.js). -->
       <figure class="about-fig" id="about-fig" hidden>
-        <a class="about-print" id="about-print" href="{{ROOT}}work/"></a>
+        <a class="about-print" id="about-print" href="{{ROOT}}highlights/"></a>
         <figcaption class="mono" id="about-cap"></figcaption>
       </figure>
       <div class="prints" id="prints" hidden>

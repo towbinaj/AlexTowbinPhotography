@@ -245,7 +245,7 @@ section says where it appears):
   highlights ("Selected work"): your first ★ photo always first, then a
   random 7 of the rest, different on each visit (the first few photos if
   none are starred), and a link to all the highlights.
-- **Highlights** (`/work/`, the address kept from when it was called Work):
+- **Highlights** (`/highlights/`; the old `/work/` address was retired):
   your ★ photos in their order, in even rows (see below), and the
   collection links. Old `/#photo-…` and `/#collection-…` links forward here.
 - **Collections** (`/collections/`): one cover per series (its first photo,
@@ -277,7 +277,7 @@ the photo's title and link filled in.
 - **Collections:** once you make a collection in the app, links appear above
   the gallery: *Highlights* plus each collection with its count. Choosing one shows
   just that series, in its own order, with its name as the heading. Each has
-  its own link (`…/work/#collection-florence-at-night`) to share. With no
+  its own link (`…/highlights/#collection-florence-at-night`) to share. With no
   collections, nothing extra shows.
 - **Captions:** the full-screen viewer shows *title — place — date*
   ("Negotiating Escape — Florence, Italy — Mar 2026") and, for a photo in a

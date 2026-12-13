@@ -629,7 +629,7 @@ def test_photo_page_escapes_and_points_at_own_image():
     assert "<script>" not in out and "&lt;script&gt;" in out and "&quot;quotes&quot;" in out
     assert '<meta property="og:image" content="https://example.org/site/img/abc123-og.jpg">' in out
     assert '<link rel="canonical" href="https://example.org/site/p/abc123/">' in out
-    assert 'href="../../work/#photo-abc123"' in out and "Florence, Italy · Mar 2026" in out
+    assert 'href="../../highlights/#photo-abc123"' in out and "Florence, Italy · Mar 2026" in out
     assert 'src="../../img/abc123-1600.webp"' in out and "{{" not in out
     assert "script-src 'none'" in out  # no scripts on share pages
 
@@ -747,7 +747,7 @@ def test_sitemap_lists_pages_and_share_pages():
     xml = build.sitemap_xml("https://photo.example.org/", entries)
     import re
     locs = re.findall(r"<loc>([^<]+)</loc>", xml)
-    assert locs == ["https://photo.example.org/", "https://photo.example.org/work/",
+    assert locs == ["https://photo.example.org/", "https://photo.example.org/highlights/",
                     "https://photo.example.org/collections/", "https://photo.example.org/about/",
                     "https://photo.example.org/p/abc123/", "https://photo.example.org/p/nodate/"]
     assert "<lastmod>2026-11-20</lastmod>" in xml and xml.count("<lastmod>") == 1
@@ -1082,11 +1082,11 @@ def test_not_found_page_links_from_the_site_root():
     r = build.rights({"name": "Test <Person>", "copyright_start_year": 2026})
     cfg = {"name": "Test <Person>", "title": "Test Photography"}
     out = build.not_found_page(template, cfg, r, "https://example.org")
-    assert 'href="/work/"' in out and 'href="/fonts/fonts.css"' in out and "{{" not in out
+    assert 'href="/highlights/"' in out and 'href="/fonts/fonts.css"' in out and "{{" not in out
     assert "<Person>" not in out and "Test &lt;Person&gt;" in out and "noindex" in out
     assert "script-src 'none'" in out
     sub = build.not_found_page(template, cfg, r, "https://example.github.io/Repo")
-    assert 'href="/Repo/work/"' in sub and 'href="/Repo/"' in sub
+    assert 'href="/Repo/highlights/"' in sub and 'href="/Repo/"' in sub
     assert 'href="/collections/"' in build.not_found_page(template, cfg, r, "")
 
 
@@ -1162,7 +1162,7 @@ def test_more_html_escapes_and_links():
     out = build.more_html(more, "Test Person")
     assert "<b>" not in out and "<i>" not in out and "Dusk &lt;b&gt;&quot;x&quot;&lt;/b&gt;" in out
     assert 'href="../../p/b/"' in out and 'src="../../img/b-480.webp"' in out and 'alt="Second &lt;i&gt;"' in out
-    assert 'href="../../work/#collection-dusk-b-x-b"' in out and "All 2 photographs" in out
+    assert 'href="../../highlights/#collection-dusk-b-x-b"' in out and "All 2 photographs" in out
     assert build.more_html(None, "Test Person") == ""
 
 
@@ -1177,7 +1177,7 @@ def test_share_pages_show_more_from_their_collection(tmp_path, monkeypatch):
     build.build(demo, {"name": "Test"}, use_cache=False)
     first = (tmp_path / "_site" / "p" / ids[0] / "index.html").read_text()
     assert "More from <em>Night Walks</em>" in first and f'href="../../p/{ids[1]}/"' in first
-    assert 'href="../../work/#collection-night-walks"' in first and "{{" not in first
+    assert 'href="../../highlights/#collection-night-walks"' in first and "{{" not in first
     loose = (tmp_path / "_site" / "p" / ids[2] / "index.html").read_text()
     assert 'class="more"' not in loose and "{{" not in loose
 

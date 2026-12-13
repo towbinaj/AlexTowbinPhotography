@@ -22,11 +22,8 @@ supersede older ones.
   (files `site/BingSiteAuth.xml`, `site/google200abc424b5554f0.html`; keep
   them) with the sitemap submitted to both.
 - **Branches:** `main` is live; work happens on a `claude/*` branch per
-  session (earlier `claude/elegant-hypatia-rpwb2z`, now
-  `claude/app-documentation-review-j6gkdn`) and is merged only on the
-  owner's explicit OK. Old `claude/*` branches (and the experimental, unmerged
-  `claude/location-check`) can be deleted by the owner on GitHub's Branches
-  page; the session isn't allowed to delete branches.
+  session and is merged only on the owner's explicit OK. The owner deleted
+  all old `claude/*` branches on 2026-12-13 (only `main` remained).
 
 ## How the photo sync works (`scripts/build.py`)
 The owner's album is a **new-style iCloud shared album ("Shared Collection")**.
@@ -394,7 +391,7 @@ unlisted, not private (owner's choice).
    sitemap submitted. Bing likewise (`site/BingSiteAuth.xml`).
 2. **Indexing:** Bing has the sitemap. ChatGPT couldn't open the site while
    it was unindexed ("not accessible via this tool"); retry once indexed.
-3. **Old branches:** owner may delete them on GitHub (see Current state).
+3. ~~Old branches~~ Done 2026-12-13: owner deleted them all.
 4. **Email:** prints@alextowbin.com forwards via Cloudflare
    Email Routing; DMARC was suggested (Email → DMARC Management), not
    confirmed done.

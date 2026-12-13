@@ -12,8 +12,7 @@
 //     "hidden":      ["<id>", …],                        // pulled back: not on the site
 //     "published":   ["<id>", …],                        // released (overrides drafts_from)
 //     "drafts_from": "2026-11-18T16:45:00Z",             // photos added after this start hidden
-//     "on_work":     ["<id>", …],                        // checked "On Work page"
-//     "off_work":    ["<id>", …],                        // unchecked (new photos start off: meta.js)
+//     "on_work"/"off_work": [ids]   old Work page checkmark, no longer used (kept as saved)
 //     "no_place":    ["<id>", …]                         // location removed: no automatic GPS place either
 //   }
 // Everything read from the repo is untrusted and goes through normalize().
@@ -99,8 +98,6 @@
 
   // Is this photo shown on the site? (same rule as the site and the build)
   const isShown = (doc, p) => Meta.isShown(p.id, p.added, Meta.visibility(doc));
-  // Is it in the Work page's list? (the "On Work page" checkmark)
-  const onWork = (doc, p) => Meta.onWork(p.id, p.added, Meta.work(doc));
   // The photo's location: chosen in the editor, else automatic from GPS.
   const placeOf = (doc, p) => Meta.placeFor(p.id, doc.locations[p.id], new Set(doc.no_place), p.auto_place);
   const isAutoPlace = (doc, p) => !doc.locations[p.id] && !!placeOf(doc, p);
@@ -198,7 +195,8 @@
   const clampPos = (pos, n) => Math.min(Math.max(1, Math.round(Number(pos)) || n), n);
 
   // change = { id, title?, collection? (name or "" for none), collectionPos?,
-  //            highlight? (bool), mainPos?, mainIds? (ids in main page order) }
+  //            highlight? (bool), highlightPos? (1-based, among highlights),
+//            mainPos?, mainIds? (ids in main page order) }
   // Returns a new doc; the input is not modified.
   function applyChange(doc, change, cleanTitle) {
     const id = change.id;
@@ -237,6 +235,12 @@
       if (!change.highlight) out.highlights = out.highlights.filter((x) => x !== id);
       else if (!out.highlights.includes(id)) out.highlights.push(id);
     }
+    if (change.highlightPos != null && out.highlights.includes(id)) {
+      // Its place on the Highlights page (and in the home slideshow).
+      const ids = out.highlights.filter((x) => x !== id);
+      ids.splice(clampPos(change.highlightPos, ids.length + 1) - 1, 0, id);
+      out.highlights = ids;
+    }
     if (has(change, "tags")) {
       // Only library tags; unknown names are added to the library first.
       const names = [];
@@ -267,12 +271,6 @@
       out.published = out.published.filter((x) => x !== id);
       (change.shown ? out.published : out.hidden).push(id);
     }
-    if (has(change, "work")) {
-      // Explicit either way, so it overrides the new-photos-start-off rule.
-      out.on_work = out.on_work.filter((x) => x !== id);
-      out.off_work = out.off_work.filter((x) => x !== id);
-      (change.work ? out.on_work : out.off_work).push(id);
-    }
     if (change.mainPos != null && Array.isArray(change.mainIds)) {
       const ids = change.mainIds.filter((x) => x !== id);
       ids.splice(clampPos(change.mainPos, ids.length + 1) - 1, 0, id);
@@ -300,7 +298,6 @@
       if (op.useGps) change.useGps = true;
       if (has(op, "shown")) change.shown = !!op.shown;
       if (has(op, "highlight")) change.highlight = !!op.highlight;
-      if (has(op, "work")) change.work = !!op.work;
       out = applyChange(out, change, cleanTitle);
     }
     return out;
@@ -315,7 +312,6 @@
     if (op.useGps) parts.push("location from photo GPS");
     if (has(op, "shown")) parts.push(op.shown ? "shown on site" : "hidden from site");
     if (has(op, "highlight")) parts.push(op.highlight ? "highlighted" : "highlight removed");
-    if (has(op, "work")) parts.push(op.work ? "on Work page" : "off Work page");
     return `${ids.length} photo${ids.length === 1 ? "" : "s"}: ${parts.join("; ") || "no change"}`;
   }
 
@@ -345,19 +341,6 @@
   // Undo is only safe if the data is exactly what our last save wrote.
   const sameDoc = (a, b) => serialize(a) === serialize(b);
 
-  // "Main page No." counts only photos shown on the site (what visitors see).
-  // Turn shown-position n (1-based) into the 1-based position in the full
-  // main order (hidden photos included) that applyChange's mainPos expects:
-  // the photo goes just before the shown photo now at n, or after the last.
-  function mainPosFromShown(mainIds, isShownId, id, n) {
-    const ids = mainIds.filter((x) => x !== id);
-    const shown = ids.filter(isShownId);
-    if (!shown.length) return 1;
-    const k = Math.min(Math.max(1, Math.round(Number(n)) || 1), shown.length + 1);
-    const idx = k <= shown.length ? ids.indexOf(shown[k - 1]) : ids.indexOf(shown[shown.length - 1]) + 1;
-    return idx + 1;
-  }
-
   // Short commit message describing what changed for one photo.
   function describe(before, after, id) {
     const parts = [];
@@ -367,7 +350,8 @@
     if ((c0 && c0.name) !== (c1 && c1.name)) parts.push(c1 ? `collection "${c1.name}"` : "no collection");
     else if (c0 && c1 && c0.pos !== c1.pos) parts.push(`#${c1.pos} in "${c1.name}"`);
     const h0 = before.highlights.includes(id), h1 = after.highlights.includes(id);
-    if (h0 !== h1) parts.push(h1 ? "highlighted" : "highlight removed");
+    if (h0 !== h1) parts.push(h1 ? `highlighted #${after.highlights.indexOf(id) + 1}` : "highlight removed");
+    else if (h1 && before.highlights.indexOf(id) !== after.highlights.indexOf(id)) parts.push(`highlight #${after.highlights.indexOf(id) + 1}`);
     if (c0 && c1 && c0.name === c1.name && c0.top !== c1.top) parts.push(c1.top ? `top 5 in "${c1.name}"` : `removed from top 5 in "${c1.name}"`);
     const g0 = (before.photo_tags[id] || []).join(","), g1 = (after.photo_tags[id] || []).join(",");
     if (g0 !== g1) parts.push(g1 ? `tags ${(after.photo_tags[id] || []).join(", ")}` : "tags removed");
@@ -379,11 +363,6 @@
     const s0 = before.published.includes(id) ? 1 : before.hidden.includes(id) ? -1 : 0;
     const s1 = after.published.includes(id) ? 1 : after.hidden.includes(id) ? -1 : 0;
     if (s0 !== s1 && s1) parts.push(s1 > 0 ? "shown on site" : "hidden from site");
-    const w0 = before.on_work.includes(id) ? 1 : before.off_work.includes(id) ? -1 : 0;
-    const w1 = after.on_work.includes(id) ? 1 : after.off_work.includes(id) ? -1 : 0;
-    if (w0 !== w1 && w1) parts.push(w1 > 0 ? "on Work page" : "off Work page");
-    const o0 = before.order.indexOf(id), o1 = after.order.indexOf(id);
-    if (o0 !== o1 || before.order.length !== after.order.length) parts.push(`Work page #${o1 + 1}`);
     return `Photo ${id}: ${parts.join(", ") || "no change"}`;
   }
 
@@ -400,7 +379,7 @@
   }
 
   const api = { MAX_TOP, normalize, orderPhotos, collectionOf, applyChange, describe, serialize, cleanName, MAX_NAME,
-    addTag, renameTag, renameCollection, deleteTag, tagCounts, placesInUse, findTag, applyBulk, describeBulk, isShown, onWork, placeOf, isAutoPlace, mainPosFromShown,
+    addTag, renameTag, renameCollection, deleteTag, tagCounts, placesInUse, findTag, applyBulk, describeBulk, isShown, placeOf, isAutoPlace,
     reorderMain, reorderCollection, reorderHighlights, sameDoc };
   root.EditModel = api;
   if (typeof module !== "undefined") module.exports = api;

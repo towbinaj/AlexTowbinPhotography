@@ -79,13 +79,12 @@
       <button type="button" class="btn ghost small" id="bulk-coll" disabled>Collection</button>
       <button type="button" class="btn ghost small" id="bulk-place" disabled>Location</button>
       <button type="button" class="btn ghost small" id="bulk-high" disabled>★ Highlight</button>
-      <button type="button" class="btn ghost small" id="bulk-work" disabled>On Work</button>
       <button type="button" class="btn ghost small" id="bulk-show" disabled>Show</button>
       <button type="button" class="btn ghost small" id="bulk-hide" disabled>Hide</button>
     </div>
   </section>
 
-  <!-- Reorder: drag photos (Work page = shown photos, or one collection) -->
+  <!-- Reorder: drag photos (all shown photos, the highlights, or one collection) -->
   <section class="screen" id="reorder" hidden aria-labelledby="ro-h">
     <header class="top">
       <button type="button" class="icon-btn mono" id="ro-cancel">Cancel</button>
@@ -190,14 +189,11 @@
         </div>
       </div>
       <div class="row">
-        <label class="toggle grow"><input id="f-work" type="checkbox"> <span>On Work page</span></label>
-        <label class="field narrow"><span class="mono">Work page No.</span>
-          <span class="num"><input id="f-mpos" type="number" inputmode="numeric" min="1" step="1"><span class="mono of" id="f-mpos-of"></span></span></label>
+        <label class="toggle grow"><input id="f-high" type="checkbox"> <span>★ Highlight</span></label>
+        <label class="field narrow"><span class="mono">Highlights No.</span>
+          <span class="num"><input id="f-hpos" type="number" inputmode="numeric" min="1" step="1"><span class="mono of" id="f-hpos-of"></span></span></label>
       </div>
-      <p class="mono hint" id="f-work-note"></p>
-      <div class="row">
-        <label class="toggle grow"><input id="f-high" type="checkbox"> <span>Highlight (Home page)</span></label>
-      </div>
+      <p class="mono hint" id="f-high-note"></p>
       <div class="row" id="f-top-row" hidden>
         <label class="toggle grow"><input id="f-top" type="checkbox"> <span id="f-top-label">Top 5 in collection</span></label>
       </div>

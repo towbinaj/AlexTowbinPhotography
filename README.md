@@ -130,9 +130,10 @@ background) and opens full screen.
   collection and number, and ★ for highlights. Filter by *Untitled*, *★*,
   *No collection* or any collection.
 - **Photo:** tap one to set its **title**, **collection** (pick one or
-  *New collection…*), its **No. in the collection**, **highlight on the
-  Home page**, and its **Work page No.** (its place among the photos shown on the
-  site, as visitors see them; hidden photos have none) Also shows when it was taken and added,
+  *New collection…*), its **No. in the collection**, **★ Highlight** (on the
+  Highlights page and Home) and its **Highlights No.** (its place on the
+  Highlights page and in the slideshow; No. 1 always leads the Home page).
+  Also shows when it was taken and added,
   and whether the photo kept its **location** (yes/no only; coordinates are
   never published). Swipe or use the arrows for the next photo. **Save**
   commits to the data repository.
@@ -163,11 +164,11 @@ background) and opens full screen.
   automatic one.
 - **Search** (top of the grid) by title, place, tag or collection; filters
   include *Shown* (on the site), *Hidden*, *Untitled* and *No location*.
-- **On Work page:** a checkmark on each photo. Photos added to the album from
-  now on start **unchecked**: they appear in their collection (and on Home if
-  you ★ them) but not in the Work page's full list until you tick **On Work
-  page** (or select several and tap **On Work**). Photos that were already
-  on the site stay on Work. The *On Work* filter lists what visitors see on the Work page (in its order); *Not on Work* lists the rest. *Not ★* lists photos that aren't highlights yet, for picking new ones.
+- **★ Highlights:** the one control for what's on the Highlights page (and
+  Home). New album photos are not starred: they appear in their collection
+  until you ★ them. The *★* filter lists what visitors see on the Highlights
+  page (in its order); *Not ★* lists the rest, for picking new ones. (The
+  old *On Work page* checkmark was retired on 2026-12-13.)
 - **Show on site:** photos you add to the album **appear on the site right
   away** (site-first, since 2026-11-26); untick **Show on site** or tap
   **Hide** to pull one back. Photos added from 2026-11-18 until then started
@@ -183,13 +184,13 @@ background) and opens full screen.
 - **Rename a collection:** tap its name in the filters, then **Rename**
   (photos and order stay; a name another collection has is refused). Its
   web address changes with the name, so old shared links to that collection
-  open the full Work page instead.
+  open the Highlights page instead.
 - **Order** (top bar): drag photos into order instead of typing numbers.
-  From the normal grid it orders the **Work page** (only photos shown on the
-  site; hidden ones keep their places); with a
+  From the normal grid it orders **all photos in the app** (visitors don't
+  see that order; hidden ones keep their places); with a
   collection's filter selected it orders **that collection** (its first photo
-  is the cover); with the **★** filter it orders the **highlights** (the Home
-  page and its slideshow). Drag a photo by **⠿**, or nudge it with
+  is the cover); with the **★** filter it orders the **highlights** (the
+  Highlights page and the slideshow; the first one leads the Home page). Drag a photo by **⠿**, or nudge it with
   **‹ ›**, then **Save** (one save for the whole order). For long lists:
   **Oldest first / Newest first** sorts by date taken as a starting point;
   **tap photos** to select several, then move them together **To start**,
@@ -205,13 +206,11 @@ background) and opens full screen.
   - **Tags:** each tag shows ✓ (all selected have it), – (some) or empty;
     tap to add it to all, tap again to remove it from all; *Apply* saves.
   - **Collection:** pick one, create a new one, or *No collection*. Photos
-    already in it keep their place; the rest go at the end in Work page order.
+    already in it keep their place; the rest go at the end in app order.
   - **Location:** pick a place for all of them.
-  - **★ Highlight:** star all of them for the Home page (new ones go last in
+  - **★ Highlight:** star all of them for the Highlights page (new ones go last in
     the highlights order; already starred ones keep their place); if they're
     all starred already, the button reads **★ Remove** and un-stars them.
-  - **On Work / Off Work:** put all of them on the Work page; if they're all
-    on it already, the button reads **Off Work** and takes them off.
   - **Show / Hide:** release or pull back all of them.
   Each is one save.
 - **Face ID lock:** when you first connect, *Lock the editor with Face ID*
@@ -224,8 +223,8 @@ background) and opens full screen.
   was deleted), tap *Can't unlock?* and paste the key again.
 - **Publish now** (above the grid): starts a site build right away, follows
   it ("Publishing… about 5 min") and then shows any new album photos
-  (they're on the site at once; find them with *Not on Work* to tick *On
-  Work page*). Needs a **second key**, set once under **Key**: a fine-grained
+  (they're on the site at once in their collections; find them with *Not ★*
+  to star them for the Highlights page). Needs a **second key**, set once under **Key**: a fine-grained
   key for **this site's repository only** with **Actions: Read and write**
   and nothing else. It can start builds but can't change code, photo data or
   the album secret, so "No expiration" is fine. (A GitHub key has one set of
@@ -242,18 +241,20 @@ them as hidden keywords. Highlights become the opening slideshow. New album phot
 ## The site
 Four pages, built from one template (`site/index.html`, `data-pages` on each
 section says where it appears):
-- **Home** (`/`): your name, tagline and the highlight slideshow, then your
-  highlighted photos ("Selected work"; the first few if none are marked) and
-  a link to all the work.
-- **Work** (`/work/`): the full gallery in even rows (see below) and the
+- **Home** (`/`): your name, tagline and the highlight slideshow, then 8
+  highlights ("Selected work"): your first ★ photo always first, then a
+  random 7 of the rest, different on each visit (the first few photos if
+  none are starred), and a link to all the highlights.
+- **Highlights** (`/work/`, the address kept from when it was called Work):
+  your ★ photos in their order, in even rows (see below), and the
   collection links. Old `/#photo-…` and `/#collection-…` links forward here.
 - **Collections** (`/collections/`): one cover per series (its first photo,
-  shown whole), each opening that series on Work. The menu link appears once
+  shown whole), each opening that series on the Highlights page. The menu link appears once
   a collection exists.
 - **About** (`/about/`): your bio (`about` in `config.json`) and **Prints &
   inquiries**, beside your first highlight shown whole as a framed print
   (with its title and place; it links to the photo in the gallery). With no
-  highlights it shows the first photo on Work.
+  highlights it shows the first photo.
 
 Every page ends with a small **Copyright** block (notice, terms, contact).
 
@@ -267,14 +268,14 @@ the photo's title and link filled in.
   as you scroll, with photos revealed as they come into view (two columns
   on phones, three on wide screens). Each label shows the title (or month)
   and the photo's place, if it has one.
-- **Work gallery:** justified rows: every photo in a row is the same height,
+- **Highlights gallery:** justified rows: every photo in a row is the same height,
   widths follow each photo's shape (portrait, 4:3, 16:9, square), and each
   row spans the page. Nothing is cropped; the last row isn't stretched.
 - **Opening slideshow:** photos you mark *Highlight* in the app, in the
   highlights' own order (★ filter → Order in the app; up to 12). With none marked, it shows the newest few photos and
   a random mix of the rest. One highlight shows as a single still image.
 - **Collections:** once you make a collection in the app, links appear above
-  the gallery: *All* plus each collection with its count. Choosing one shows
+  the gallery: *Highlights* plus each collection with its count. Choosing one shows
   just that series, in its own order, with its name as the heading. Each has
   its own link (`…/work/#collection-florence-at-night`) to share. With no
   collections, nothing extra shows.
@@ -302,7 +303,7 @@ the photo's title and link filled in.
   swipe down to close. Each photo has its own shareable link (`#photo-…`).
 - **Loading and polish:** a blurred preview shows instantly while each image
   loads, plus subtle film grain.
-- **Page changes:** moving between Home, Work, Collections and About
+- **Page changes:** moving between Home, Highlights, Collections and About
   cross-fades with the header staying put (Safari 18.2+, Chrome; other
   browsers switch pages as before).
 - **Typesetting:** headings are balanced across lines and paragraphs never
@@ -312,7 +313,7 @@ the photo's title and link filled in.
   keyboard. Every photo has alt text: its title, or for untitled photos
   "Photograph by Alex Towbin, <place>, <month>" (also helps image search).
 - **Page not found:** a missing address (an old link, a renamed collection,
-  a removed photo) shows the site's own 404 page with links to Home, Work,
+  a removed photo) shows the site's own 404 page with links to Home, Highlights,
   Collections and About.
 - **Fonts:** Instrument Serif, Geist and Geist Mono are served from the site
   itself (`site/fonts/`, SIL Open Font License, Latin and accented Latin

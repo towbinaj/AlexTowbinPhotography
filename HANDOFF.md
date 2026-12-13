@@ -14,8 +14,9 @@ supersede older ones.
   Pages site is ~3 MB. The rendered cache in Actions means only new photos
   are processed; a big batch takes ~25 min the first time.
 - **Owner's workflow (site-first):** add photos to the album → in the editor
-  put them in collections, ★ favourites, tick *On Work page* → **Publish
-  now**. New photos show at once (not on Work until ticked).
+  put them in collections, ★ the ones for the Highlights page → **Publish
+  now**. New photos show at once in their collections (not on Highlights
+  until starred).
 - **Repo setup done by the owner:** secrets `ICLOUD_ALBUM` and the four
   `R2_*`; Pages source **GitHub Actions**; custom domain + HTTPS; domain
   verified on GitHub; Bing Webmaster Tools and Google Search Console verified
@@ -77,6 +78,13 @@ supported as a fallback, which `download_album()` picks from the token shape.
   Two columns on phones too (2026-12-13; was one tall column), labels
   stacked title over place. Tile labels show the place on Home only; Work
   rows are too narrow (the lightbox already shows title — place — month).
+- **Highlights page (`/work/`):** since 2026-12-13 the old Work page is
+  called Highlights and shows the ★ photos in their order (the owner chose
+  to merge the two sets; the *On Work page* checkmark and its
+  `onWork()`/`on_work()` rule were removed, the data left as saved). The
+  editor's photo screen has *★ Highlight* + *Highlights No.* in its place.
+  Home shows the first highlight then a random 7 (`homePicks()`). On phones
+  ≤400px the header links tighten; ≤350px hides the Collections link.
 - **Work gallery (rows):** justified rows (`rowsLayout()` in app.js): equal
   height per row, widths from aspect ratio, no cropping; target row height
   by width (`rowHeight()`). The old Stream/Index toggle was removed.
@@ -220,7 +228,7 @@ images stay on Pages.
 once (they still need *On Work page* for the Work list); earlier drafts stay
 hidden until released.
 
-**On Work page (opt-in, 2026-11-26):** `on_work`/`off_work` in curation.json,
+**On Work page (opt-in, 2026-11-26; retired 2026-12-13, see below):** `on_work`/`off_work` in curation.json,
 `onWork()` in meta.js = `on_work()` in build.py (parity test); photos added
 after `WORK_FROM` start off Work. Work's All list = shown + on Work;
 collections/highlights use all shown photos; a `#photo-` link to an

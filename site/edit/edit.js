@@ -78,24 +78,7 @@
     }
   }
   const save = (change) => commit((d) => {
-    const mainIds = M.orderPhotos(all, d.order).map((p) => p.id);
-    const c = { ...change, mainIds };
-    if (c.shownPos != null) {
-      // Work page No. is among the photos visitors see on Work (shown and
-      // checked "On Work page"); convert using the latest data and this
-      // change's own Show on site / On Work page, if it has them.
-      const byId = new Map(all.map((p) => [p.id, p]));
-      const isShownId = (x) => {
-        const p = byId.get(x);
-        if (!p) return false;
-        const sh = x === change.id && "shown" in change ? change.shown : M.isShown(d, p);
-        const wk = x === change.id && "work" in change ? change.work : M.onWork(d, p);
-        return sh && wk;
-      };
-      c.mainPos = M.mainPosFromShown(mainIds, isShownId, change.id, c.shownPos);
-      delete c.shownPos;
-    }
-    const next = M.applyChange(d, c, clean);
+    const next = M.applyChange(d, change, clean);
     return { next, message: M.describe(d, next, change.id) };
   });
 
@@ -148,9 +131,7 @@
     const loose = all.filter((p) => !M.collectionOf(doc, p.id)).length;
     const noPlace = all.filter((p) => !M.placeOf(doc, p)).length;
     const hiddenN = all.filter((p) => !M.isShown(doc, p)).length;
-    const offWork = all.filter((p) => !M.onWork(doc, p)).length;
-    const onWorkN = all.filter((p) => M.isShown(doc, p) && M.onWork(doc, p)).length;
-    const out = [["all", `All ${all.length}`], ["shown", `Shown ${all.length - hiddenN}`], ["hidden", `Hidden ${hiddenN}`], ["untitled", `Untitled ${untitled}`], ["noplace", `No location ${noPlace}`], ["onwork", `On Work ${onWorkN}`], ["offwork", `Not on Work ${offWork}`], ["high", `★ ${doc.highlights.filter((id) => all.some((p) => p.id === id)).length}`], ["nohigh", `Not ★ ${all.length - doc.highlights.filter((id) => all.some((p) => p.id === id)).length}`], ["none", `No collection ${loose}`]];
+    const out = [["all", `All ${all.length}`], ["shown", `Shown ${all.length - hiddenN}`], ["hidden", `Hidden ${hiddenN}`], ["untitled", `Untitled ${untitled}`], ["noplace", `No location ${noPlace}`], ["high", `★ ${doc.highlights.filter((id) => all.some((p) => p.id === id)).length}`], ["nohigh", `Not ★ ${all.length - doc.highlights.filter((id) => all.some((p) => p.id === id)).length}`], ["none", `No collection ${loose}`]];
     doc.collections.forEach((c, i) => out.push(["c" + i, `${c.name} ${c.photos.filter((id) => all.some((p) => p.id === id)).length}`]));
     return out;
   }
@@ -172,9 +153,6 @@
     if (f === "noplace") return list.filter((p) => !M.placeOf(doc, p));
     if (f === "hidden") return list.filter((p) => !M.isShown(doc, p));
     if (f === "shown") return list.filter((p) => M.isShown(doc, p));
-    if (f === "offwork") return list.filter((p) => !M.onWork(doc, p));
-    // What visitors see on the Work page: shown and checked, in Work order.
-    if (f === "onwork") return list.filter((p) => M.isShown(doc, p) && M.onWork(doc, p));
     if (f === "nohigh") return list.filter((p) => !doc.highlights.includes(p.id));
     if (f === "high") { const byId = new Map(list.map((p) => [p.id, p])); return doc.highlights.map((id) => byId.get(id)).filter(Boolean); }
     if (f === "none") return list.filter((p) => !M.collectionOf(doc, p.id));
@@ -227,7 +205,6 @@
       const meta2 = el("span", "meta mono", [pl ? Meta.placeLabel(pl) : "", tg.length ? `${tg.length} tag${tg.length > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ") || "No location");
       a.append(frame, cap, meta, meta2);
       if (hiddenNow) a.appendChild(el("span", "meta mono hid", "Hidden · not on the site"));
-      else if (!M.onWork(doc, p)) a.appendChild(el("span", "meta mono hid", "Not on Work page"));
       a.setAttribute("aria-label", (title || "Untitled photo") + (c ? `, ${c.name} number ${c.pos}` : "") + (star ? ", highlighted" : ""));
       grid.appendChild(a);
     });
@@ -244,7 +221,7 @@
   let pendingGps = false; // "Use photo GPS" tapped: drop the chosen place, use the automatic one
   function values() {
     const coll = $("f-coll").value === NEW ? M.cleanName($("f-newcoll").value, clean) : $("f-coll").value;
-    return { title: clean($("f-title").value), collection: coll, cpos: $("f-cpos").value, high: $("f-high").checked, top: $("f-top").checked, mpos: $("f-mpos").value, shown: $("f-shown").checked, work: $("f-work").checked,
+    return { title: clean($("f-title").value), collection: coll, cpos: $("f-cpos").value, high: $("f-high").checked, hpos: $("f-hpos").value, top: $("f-top").checked, shown: $("f-shown").checked,
       tags: pendingTags.join("\n"), place: (pendingGps ? "gps:" : "") + Meta.placeKey(pendingPlace) };
   }
   function dirty() { const v = values(); return !!base && Object.keys(v).some((k) => String(v[k]) !== String(base[k])); }
@@ -287,14 +264,13 @@
     $("f-top").checked = !!(c && c.top);
     fillTop();
     $("f-shown").checked = M.isShown(doc, p);
-    $("f-work").checked = M.onWork(doc, p);
     shownNote();
     pendingTags = (doc.photo_tags[p.id] || []).slice();
     pendingPlace = M.placeOf(doc, p); pendingGps = false;
     autoKey = M.isAutoPlace(doc, p) ? Meta.placeKey(pendingPlace) : "";
     $("f-tag-in").value = "";
     renderTags(); renderPlace();
-    fillMainPos(p, M.isShown(doc, p), M.onWork(doc, p));
+    fillHighPos(p, doc.highlights.includes(p.id));
     $("f-taken").textContent = longDate(p.taken);
     $("f-added").textContent = longDate(p.added);
     const loc = $("f-loc");
@@ -332,14 +308,13 @@
     if (v.high !== base.high) change.highlight = v.high;
     if (v.top !== base.top) change.top = v.top;
     if (v.shown !== base.shown) change.shown = v.shown;
-    if (v.work !== base.work) change.work = v.work;
     if (v.tags !== base.tags) change.tags = pendingTags.slice();
     if (v.place !== base.place) { if (pendingGps) change.useGps = true; else change.place = pendingPlace; }
-    if (String(v.mpos) !== String(base.mpos) && v.mpos !== "") {
-      const max = Number($("f-mpos").max) || 1;
-      const n = Math.round(Number(v.mpos));
-      if (!Number.isFinite(n) || n < 1 || n > max) { status(`Work page No. must be 1–${max}.`, true); return; }
-      change.shownPos = n;
+    if (v.high && v.hpos !== "" && (String(v.hpos) !== String(base.hpos) || !base.high)) {
+      const max = Number($("f-hpos").max) || 1;
+      const n = Math.round(Number(v.hpos));
+      if (!Number.isFinite(n) || n < 1 || n > max) { status(`Highlights No. must be 1–${max}.`, true); return; }
+      if (base.high ? n !== Number(base.hpos) : n !== max) change.highlightPos = n;
     }
     $("f-save").disabled = true; status("Saving…");
     try {
@@ -357,8 +332,8 @@
       if (err.status === 401) banner();
     }
   });
-  for (const id of ["f-title", "f-cpos", "f-high", "f-mpos", "f-newcoll"]) $(id).addEventListener("input", refreshSave);
-  $("f-high").addEventListener("change", refreshSave);
+  for (const id of ["f-title", "f-cpos", "f-high", "f-hpos", "f-newcoll"]) $(id).addEventListener("input", refreshSave);
+  $("f-high").addEventListener("change", () => { const p = shown[current]; if (p) fillHighPos(p, $("f-high").checked, true); refreshSave(); });
   // Top 5: the collection's favorites, shown on every share page in it.
   // Only for the collection the photo is saved in (pick a new one, save, then tick).
   function fillTop() {
@@ -384,35 +359,22 @@
   }
   $("f-shown").addEventListener("change", () => {
     shownNote();
-    const p = shown[current];
-    if (p) fillMainPos(p, $("f-shown").checked, $("f-work").checked, true);
     refreshSave();
   });
-  $("f-work").addEventListener("change", () => {
-    const p = shown[current];
-    if (p) fillMainPos(p, $("f-shown").checked, $("f-work").checked, true);
-    refreshSave();
-  });
-  // Work page No.: position among the photos visitors see on Work (shown on
-  // the site and checked "On Work page"), not among all photos.
-  function fillMainPos(p, willShow, onWorkNow, keepTyped) {
-    const list = ordered();
-    const vis = (x) => M.isShown(doc, x) && M.onWork(doc, x);
-    const shownList = list.filter((x) => x.id !== p.id && vis(x));
-    const inp = $("f-mpos");
+  // Highlights No.: its place on the Highlights page and in the home
+  // slideshow (the first one also leads the home page). Newly starred: last.
+  function fillHighPos(p, starNow, keepTyped) {
+    const inp = $("f-hpos");
+    const others = doc.highlights.filter((x) => x !== p.id && all.some((q) => q.id === x)).length;
     const c = M.collectionOf(doc, p.id);
-    $("f-work-note").hidden = onWorkNow;
-    $("f-work-note").textContent = onWorkNow ? "" : c ? `Visitors see it in “${c.name}”.` : "Not in a collection, so visitors only see it as a highlight or by its link.";
-    if (!willShow || !onWorkNow) {
-      inp.disabled = true; inp.value = ""; inp.max = 1;
-      $("f-mpos-of").textContent = willShow ? "off" : "hidden";
-      return;
-    }
-    const before = list.slice(0, list.findIndex((x) => x.id === p.id)).filter(vis).length;
+    $("f-high-note").textContent = starNow ? "On the Highlights page" + (doc.highlights[0] === p.id ? " · leads the home page" : "")
+      : c ? `Visitors see it in “${c.name}”.` : "Not in a collection, so visitors only see it by its link.";
+    if (!starNow) { inp.disabled = true; inp.value = ""; inp.max = 1; $("f-hpos-of").textContent = ""; return; }
+    const at = doc.highlights.filter((x) => all.some((q) => q.id === x)).indexOf(p.id);
     inp.disabled = false;
-    inp.max = shownList.length + 1;
-    if (!keepTyped || !inp.value) inp.value = before + 1;
-    $("f-mpos-of").textContent = `of ${shownList.length + 1}`;
+    inp.max = others + 1;
+    if (!keepTyped || !inp.value) inp.value = at >= 0 ? at + 1 : others + 1;
+    $("f-hpos-of").textContent = `of ${others + 1}`;
   }
   $("f-coll").addEventListener("change", () => { fillCollPos(); fillTop(); refreshSave(); if ($("f-coll").value === NEW) $("f-newcoll").focus(); });
   $("back").addEventListener("click", () => { if (dirty() && !confirm("Discard unsaved changes?")) return; location.hash = ""; });
@@ -624,7 +586,7 @@
       builtAt = typeof cfg.built_at === "string" ? cfg.built_at : builtAt;
       if (!$("list").hidden) renderList();
       const n = all.length - before;
-      pubSay(n > 0 ? `Published · ${n} new photo${n === 1 ? "" : "s"} (see Not on Work)` : "Published · site is up to date");
+      pubSay(n > 0 ? `Published · ${n} new photo${n === 1 ? "" : "s"} (see Not ★)` : "Published · site is up to date");
     } catch { pubSay("Published. Reopen the app to see new photos."); }
   }
   async function pubPoll() {
@@ -672,9 +634,7 @@
   function selUpdate() {
     const n = selected.size;
     $("sel-count").textContent = n ? `${n} selected` : "Tap photos";
-    for (const id of ["bulk-tags", "bulk-coll", "bulk-place", "bulk-high", "bulk-work", "bulk-show", "bulk-hide"]) $(id).disabled = !n;
-    const byId = new Map(all.map((p) => [p.id, p]));
-    $("bulk-work").textContent = n && [...selected].every((id) => byId.get(id) && M.onWork(doc, byId.get(id))) ? "Off Work" : "On Work";
+    for (const id of ["bulk-tags", "bulk-coll", "bulk-place", "bulk-high", "bulk-show", "bulk-hide"]) $(id).disabled = !n;
     $("bulk-high").textContent = n && [...selected].every((id) => doc.highlights.includes(id)) ? "★ Remove" : "★ Highlight";
     $("sel-all").textContent = shown.length && shown.every((p) => selected.has(p.id)) ? "Select none" : "Select all";
   }
@@ -769,7 +729,7 @@
   function renderBulkColl() {
     const ids = selIds(), ul = $("bc-rows"); ul.textContent = "";
     $("bc-h").textContent = `Collection · ${ids.length} photo${ids.length === 1 ? "" : "s"}`;
-    $("bc-hint").textContent = "Photos already in the collection keep their place; the others are added at the end, in Work page order. A photo can be in one collection.";
+    $("bc-hint").textContent = "Photos already in the collection keep their place; the others are added at the end, in app order. A photo can be in one collection.";
     $("bc-status").textContent = "";
     const row = (label, sub, name) => {
       const li = el("li"), b = el("button"); b.type = "button";
@@ -798,12 +758,6 @@
   $("bulk-high").addEventListener("click", () => {
     const on = ![...selected].every((id) => doc.highlights.includes(id));
     listStatus("Saving…"); bulkSave({ highlight: on }, "list");
-  });
-  // Put all selected on the Work page; if they're all on it already, take them off.
-  $("bulk-work").addEventListener("click", () => {
-    const byId = new Map(all.map((p) => [p.id, p]));
-    const on = ![...selected].every((id) => byId.get(id) && M.onWork(doc, byId.get(id)));
-    listStatus("Saving…"); bulkSave({ work: on }, "list");
   });
   $("bulk-show").addEventListener("click", () => { listStatus("Saving…"); bulkSave({ shown: true }, "list"); });
   $("bulk-hide").addEventListener("click", () => { listStatus("Saving…"); bulkSave({ shown: false }, "list"); });
@@ -878,11 +832,11 @@
     const byId = new Map(all.map((p) => [p.id, p]));
     const list = c ? c.photos.map((id) => byId.get(id)).filter(Boolean)
       : high ? doc.highlights.map((id) => byId.get(id)).filter(Boolean)
-      : ordered().filter((p) => M.isShown(doc, p) && M.onWork(doc, p));
-    $("ro-h").textContent = c ? c.name : high ? "★ Highlights" : "Work page";
+      : ordered().filter((p) => M.isShown(doc, p));
+    $("ro-h").textContent = c ? c.name : high ? "★ Highlights" : "All photos";
     $("ro-hint").textContent = (c ? `Order of this collection (${list.length}). `
-      : high ? `Order of the ${list.length} highlights on the Home page and in its slideshow. `
-      : `Order on the Work page: the ${list.length} photos on it. Hidden photos and ones not on Work keep their places. `)
+      : high ? `Order of the ${list.length} highlights: the Highlights page and the home slideshow; the first one always leads the home page. `
+      : `Order of the ${list.length} photos in this app (visitors see ★ highlights and collections; use the ★ filter to order the Highlights page). Hidden photos keep their places. `)
       + "Drag a photo by ⠿, or nudge it with ‹ ›. Tap photos to select several and move them together. Then Save.";
     roSel.clear(); roSelUpdate();
     const grid = $("ro-grid"); grid.textContent = "";
@@ -996,7 +950,7 @@
         if (mode.kind === "coll") return { next: M.reorderCollection(d, mode.name, ids), message: `Reorder collection "${mode.name}"` };
         if (mode.kind === "high") return { next: M.reorderHighlights(d, ids), message: `Reorder highlights (${ids.length} photos)` };
         const orderedIds = M.orderPhotos(all, d.order).map((p) => p.id);
-        return { next: M.reorderMain(d, orderedIds, ids), message: `Reorder Work page (${ids.length} photos)` };
+        return { next: M.reorderMain(d, orderedIds, ids), message: `Reorder all photos (${ids.length})` };
       });
       show("list"); renderList();
       listStatus("New order saved · on the site in ~5 min");

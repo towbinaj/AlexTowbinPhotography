@@ -222,7 +222,9 @@
 
   function columnCount() {
     const w = masonry.clientWidth;
-    return w >= 1050 ? 3 : w >= 600 ? 2 : 1;
+    // Home on phones: two columns of smaller prints, so more of the work fits
+    // on a screen before "View all".
+    return w >= 1050 ? 3 : w >= 600 || view === "stream" ? 2 : 1;
   }
 
   // Justified rows: fill each row until it would be shorter than the target
@@ -271,7 +273,12 @@
       frame.appendChild(makeImg(p, "33vw", false));
       const meta = document.createElement("div");
       meta.className = "meta mono";
-      const cap = document.createElement("span"); cap.className = "cap"; cap.textContent = p.caption || monthYear(p.taken);
+      // Label: title (or month), then the place, if any, in a dimmer tone.
+      const cap = document.createElement("span"); cap.className = "cap";
+      const capT = document.createElement("span"); capT.className = "cap-t"; capT.textContent = p.caption || monthYear(p.taken);
+      cap.append(capT);
+      const place = window.PhotoMeta.placeLabel(p.place);
+      if (place) { const capP = document.createElement("span"); capP.className = "cap-p"; capP.textContent = place; cap.append(capP); }
       const num = document.createElement("span"); num.textContent = pad2(i + 1);
       meta.append(num, cap);
       a.append(frame, meta);

@@ -264,7 +264,9 @@ the photo's title and link filled in.
 - **Opening screen:** your name in large serif type beside a slideshow of
   your highlights (see *Opening slideshow*), each framed print shown whole (above the name on phones).
 - **Home gallery:** staggered columns that drift at slightly different speeds
-  as you scroll, with photos revealed as they come into view.
+  as you scroll, with photos revealed as they come into view (two columns
+  on phones, three on wide screens). Each label shows the title (or month)
+  and the photo's place, if it has one.
 - **Work gallery:** justified rows: every photo in a row is the same height,
   widths follow each photo's shape (portrait, 4:3, 16:9, square), and each
   row spans the page. Nothing is cropped; the last row isn't stretched.

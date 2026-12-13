@@ -22,11 +22,8 @@ supersede older ones.
   (files `site/BingSiteAuth.xml`, `site/google200abc424b5554f0.html`; keep
   them) with the sitemap submitted to both.
 - **Branches:** `main` is live; work happens on a `claude/*` branch per
-  session (earlier `claude/elegant-hypatia-rpwb2z`, now
-  `claude/app-documentation-review-j6gkdn`) and is merged only on the
-  owner's explicit OK. Old `claude/*` branches (and the experimental, unmerged
-  `claude/location-check`) can be deleted by the owner on GitHub's Branches
-  page; the session isn't allowed to delete branches.
+  session and is merged only on the owner's explicit OK. The owner deleted
+  all old `claude/*` branches on 2026-12-13 (only `main` remained).
 
 ## How the photo sync works (`scripts/build.py`)
 The owner's album is a **new-style iCloud shared album ("Shared Collection")**.
@@ -77,6 +74,9 @@ supported as a fallback, which `download_album()` picks from the token shape.
   prints (`object-fit: contain`). On phones the print sits above the name.
 - **Home gallery (stream):** a masonry layout with per-column parallax drift
   and clip-path reveal on scroll.
+  Two columns on phones too (2026-12-13; was one tall column), labels
+  stacked title over place. Tile labels show the place on Home only; Work
+  rows are too narrow (the lightbox already shows title — place — month).
 - **Work gallery (rows):** justified rows (`rowsLayout()` in app.js): equal
   height per row, widths from aspect ratio, no cropping; target row height
   by width (`rowHeight()`). The old Stream/Index toggle was removed.
@@ -394,7 +394,7 @@ unlisted, not private (owner's choice).
    sitemap submitted. Bing likewise (`site/BingSiteAuth.xml`).
 2. **Indexing:** Bing has the sitemap. ChatGPT couldn't open the site while
    it was unindexed ("not accessible via this tool"); retry once indexed.
-3. **Old branches:** owner may delete them on GitHub (see Current state).
+3. ~~Old branches~~ Done 2026-12-13: owner deleted them all.
 4. **Email:** prints@alextowbin.com forwards via Cloudflare
    Email Routing; DMARC was suggested (Email → DMARC Management), not
    confirmed done.

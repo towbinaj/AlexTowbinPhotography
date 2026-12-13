@@ -1135,7 +1135,7 @@ def more_html(more: dict | None, holder: str, img_base: str = "") -> str:
     n = more["count"]
     return ("  <section class=\"more\" aria-label=\"More from this collection\">\n"
             f'    <div class="more-head"><h2>More from <em>{esc(more["name"])}</em></h2>'
-            f'<a class="mono" href="../../work/#collection-{esc(more["slug"])}">All {n} photograph{"s" if n != 1 else ""} →</a></div>\n'
+            f'<a class="mono" href="../../highlights/#collection-{esc(more["slug"])}">All {n} photograph{"s" if n != 1 else ""} →</a></div>\n'
             '    <div class="more-row">\n' + "\n".join(tiles) + "\n    </div>\n  </section>")
 
 
@@ -1163,7 +1163,7 @@ def photo_page(template: str, e: dict, config: dict, r: dict, site_url: str, og_
         "AUTHOR": r["holder"], "COPYRIGHT": r["notice"], "SITE_NAME": site_name, "SITE_NAME_SHORT": name,
         "PAGE_URL": page_url, "OG_IMAGE": img_url(f"img/{pid}-og.jpg", img_base, base), "OG_W": str(og_size[0]), "OG_H": str(og_size[1]),
         "ALT": alt_text(e, r["holder"]), "HEADING": title or (when or "Untitled"),
-        "SUBLINE": subline if title else place, "GALLERY_URL": f"../../work/#photo-{pid}",
+        "SUBLINE": subline if title else place, "GALLERY_URL": f"../../highlights/#photo-{pid}",
         "IMG_SRC": img_url(mid["url"], img_base, "../../"),
         "IMG_SRCSET": ", ".join(f"{img_url(x['url'], img_base, '../../')} {x['w']}w" for x in srcs),
         "W": str(e["w"]), "H": str(e["h"]),
@@ -1300,7 +1300,7 @@ def prerender(photos: list[Photo], key: str, trim: bool, meta, cache: Path = REN
     return done
 
 
-PAGES = [("home", "", "Home"), ("work", "work", "Highlights"), ("collections", "collections", "Collections"), ("about", "about", "About")]
+PAGES = [("home", "", "Home"), ("highlights", "highlights", "Highlights"), ("collections", "collections", "Collections"), ("about", "about", "About")]
 
 
 def build(photos: list[Photo], config: dict, use_cache: bool = True, img_base: str = "") -> None:
@@ -1378,7 +1378,7 @@ def build(photos: list[Photo], config: dict, use_cache: bool = True, img_base: s
     site_url = os.environ.get("SITE_URL", "").rstrip("/")
     title = html.escape(config.get("title", "Photography"))
     desc = html.escape(config.get("tagline") or config.get("title", ""))
-    # One template, four pages: home (/), work/, collections/, about/.
+    # One template, four pages: home (/), highlights/, collections/, about/.
     template_page = (OUT / "index.html").read_text()
     ld = json_ld(shown, config, r, site_url, img_base)
     for page, folder, label in PAGES:
@@ -1390,7 +1390,7 @@ def build(photos: list[Photo], config: dict, use_cache: bool = True, img_base: s
                 .replace("{{DESCRIPTION}}", desc)
                 .replace("{{AUTHOR}}", html.escape(r["holder"]))
                 .replace("{{COPYRIGHT}}", html.escape(r["notice"]))
-                .replace("{{JSONLD}}", ld if page in ("home", "work") else "{}")
+                .replace("{{JSONLD}}", ld if page in ("home", "highlights") else "{}")
                 .replace("{{OG_IMAGE}}", img_url("img/og.jpg", img_base, f"{site_url}/") if og_written else ""))
         target = OUT / folder / "index.html" if folder else OUT / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)

@@ -16,17 +16,17 @@
     [altHolder ? `Photograph by ${altHolder}` : "Photograph", window.PhotoMeta.placeLabel(p.place), monthYear(p.taken)].filter(Boolean).join(", ");
 
   // ---------------- pages ----------------
-  // The same page template is built as home, work/, collections/ and about/
+  // The same page template is built as home, highlights/, collections/ and about/
   // (body data-page / data-root); ROOT leads back to the site root.
-  const PAGE = /^(home|work|collections|about)$/.test(document.body.dataset.page || "") ? document.body.dataset.page : "home";
+  const PAGE = /^(home|highlights|collections|about)$/.test(document.body.dataset.page || "") ? document.body.dataset.page : "home";
   const ROOT = /^(\.\.\/)*$/.test(document.body.dataset.root || "") ? document.body.dataset.root || "" : "";
   // Old links to the one-page site (#photo-…, #collection-…) now live on Work.
   if (PAGE === "home" && /^#(photo|collection)-/.test(location.hash)) {
-    location.replace(ROOT + "work/" + location.hash);
+    location.replace(ROOT + "highlights/" + location.hash);
     return;
   }
   for (const a of document.querySelectorAll("[data-nav]")) if (a.dataset.nav === PAGE) a.setAttribute("aria-current", "page");
-  if (PAGE === "work") { // the full gallery's heading
+  if (PAGE === "highlights") { // the full gallery's heading
     const t = $("work-title"); t.textContent = "Highlights";
   }
 
@@ -63,10 +63,10 @@
 
   let photos = [];      // what the gallery shows (all, or one collection)
   let allPhotos = [];  // every photo shown on the site (collections, highlights, share pages)
-  let workPhotos = []; // the Highlights page (/work/): the ★ photos, in their order
+  let workPhotos = []; // the Highlights page (/highlights/): the ★ photos, in their order
   // Home: staggered columns. Work: justified rows (every photo in a row the
   // same height, widths from each photo's shape, never cropped).
-  let view = PAGE === "work" ? "rows" : "stream";
+  let view = PAGE === "highlights" ? "rows" : "stream";
 
   // ---------------- images ----------------
   const srcset = (p) => p.src.map((s) => `${s.url} ${s.w}w`).join(", ");
@@ -188,7 +188,7 @@
       s.appendChild(makeImg(p, "(max-width: 860px) 100vw, 45vw", i === 0));
       s.addEventListener("click", () => {
         if (!photos.includes(p)) {
-          if (PAGE === "home") { location.href = ROOT + "work/#photo-" + encodeURIComponent(p.id); return; }
+          if (PAGE === "home") { location.href = ROOT + "highlights/#photo-" + encodeURIComponent(p.id); return; }
           groups.select(null);
         }
         openPhoto(photos.indexOf(p), s.firstChild);
@@ -384,11 +384,11 @@
     for (const a of [$("lb-coll"), $("lb-coll-m")]) {
       a.hidden = !c;
       if (!c) continue;
-      const inside = PAGE === "work" && groups.hash() === "#collection-" + c.slug;
+      const inside = PAGE === "highlights" && groups.hash() === "#collection-" + c.slug;
       const em = document.createElement("em"); em.textContent = c.name;
       a.replaceChildren(inside ? "" : "Part of ", em, inside ? "" : ` · ${c.items.indexOf(p) + 1} of ${c.items.length}`);
       if (inside) { a.removeAttribute("href"); a.removeAttribute("data-slug"); }
-      else { a.href = `${ROOT}work/#collection-${c.slug}`; a.dataset.slug = c.slug; }
+      else { a.href = `${ROOT}highlights/#collection-${c.slug}`; a.dataset.slug = c.slug; }
     }
     return !!c;
   }
@@ -396,7 +396,7 @@
     a.addEventListener("click", (e) => {
       const slug = a.dataset.slug;
       if (!slug) { e.preventDefault(); return; }
-      if (PAGE !== "work") return; // other pages: a normal link to it on Work
+      if (PAGE !== "highlights") return; // other pages: a normal link to it on Highlights
       e.preventDefault();
       closePhoto(true); // no morph back: the gallery is about to change
       groups.select(slug, true);
@@ -460,7 +460,7 @@
   $("lb-share").addEventListener("click", async () => {
     const p = photos[current];
     if (!p) return;
-    const url = new URL(p.page ? `${ROOT}p/${encodeURIComponent(p.id)}/` : `${ROOT}work/#photo-${encodeURIComponent(p.id)}`, location.href).href;
+    const url = new URL(p.page ? `${ROOT}p/${encodeURIComponent(p.id)}/` : `${ROOT}highlights/#photo-${encodeURIComponent(p.id)}`, location.href).href;
     counter.event(`share/${p.id}`, p.caption || "Share");
     const btn = $("lb-share"), say = (t) => { btn.textContent = t; setTimeout(() => { btn.textContent = "Share"; }, 1800); };
     if (navigator.share) {
@@ -474,7 +474,7 @@
   let printsEmail = "";
   function inquireHref(p) {
     const title = p.caption || `Photo from ${monthYear(p.taken) || "the gallery"}`;
-    const link = new URL(p.page ? `${ROOT}p/${encodeURIComponent(p.id)}/` : `${ROOT}work/#photo-${encodeURIComponent(p.id)}`, location.href).href;
+    const link = new URL(p.page ? `${ROOT}p/${encodeURIComponent(p.id)}/` : `${ROOT}highlights/#photo-${encodeURIComponent(p.id)}`, location.href).href;
     return `mailto:${printsEmail}?subject=${encodeURIComponent("Print inquiry: " + title)}&body=${encodeURIComponent(`Hi Alex,\n\nI'm interested in a print of "${title}".\n${link}\n\nSize / questions:\n`)}`;
   }
   $("lb-inquire").addEventListener("click", () => { const p = photos[current]; if (p) counter.event(`inquire/${p.id}`, p.caption || "Inquire"); });
@@ -651,7 +651,7 @@
     const grid = $("cgrid"); grid.textContent = "";
     for (const c of list) {
       const p = c.items[0];
-      const a = document.createElement("a"); a.className = "ccard"; a.href = `${ROOT}work/#collection-${c.slug}`;
+      const a = document.createElement("a"); a.className = "ccard"; a.href = `${ROOT}highlights/#collection-${c.slug}`;
       const f = document.createElement("span"); f.className = "cframe";
       f.appendChild(makeImg(p, "(max-width: 700px) 100vw, 33vw", false));
       const n = document.createElement("span"); n.className = "cname"; n.textContent = c.name;
@@ -668,7 +668,7 @@
   function aboutPhoto(p) {
     if (!p) return;
     const link = $("about-print");
-    link.href = `${ROOT}work/#photo-${encodeURIComponent(p.id)}`;
+    link.href = `${ROOT}highlights/#photo-${encodeURIComponent(p.id)}`;
     link.setAttribute("aria-label", `View in the gallery: ${altText(p)}`);
     link.replaceChildren(makeImg(p, "(max-width: 900px) 100vw, 45vw", true));
     $("about-cap").textContent = [p.caption, window.PhotoMeta.placeLabel(p.place), monthYear(p.taken)].filter(Boolean).join(" — ");
@@ -695,7 +695,7 @@
     // Image paths in photos.json are relative to the site root.
     for (const p of listed) for (const s of p.src || []) if (!/^(https?:|\/)/.test(s.url)) s.url = ROOT + s.url;
     allPhotos = listed.filter((p) => (vis ? window.PhotoMeta.isShown(p.id, p.added, vis) : !p.draft));
-    // The Highlights page (/work/): the ★ photos in their own order (set in
+    // The Highlights page (/highlights/): the ★ photos in their own order (set in
     // the editor). The rest appear in their collection and on share pages.
     const highlights = highlightsFrom(rawHighlights);
     workPhotos = photos = highlights;
@@ -704,7 +704,7 @@
     $("nav-collections").hidden = !collections.length;
     if (PAGE === "collections") { renderCollections(collections); return; }
     if (PAGE === "about") { aboutPhoto(highlights[0] || allPhotos[0]); return; }
-    if (!allPhotos.length || (PAGE === "work" && !workPhotos.length && !collections.length)) {
+    if (!allPhotos.length || (PAGE === "highlights" && !workPhotos.length && !collections.length)) {
       $("empty").hidden = false; $("hero-media").hidden = true; return;
     }
     if (PAGE === "home") {
@@ -719,7 +719,7 @@
     buildTiles();
     lastW = masonry.clientWidth;
     layout();
-    if (PAGE === "work") {
+    if (PAGE === "highlights") {
       groups.init(rawCollections);
       const m = location.hash.match(/^#photo-(.+)$/);
       if (m) {

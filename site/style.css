@@ -283,7 +283,7 @@ html:active-view-transition-type(page) .bar { view-transition-name: site-bar; }
 
 /* ---------------- pages (one template; see data-pages in index.html) ---------------- */
 body[data-page="home"] [data-pages]:not([data-pages~="home"]),
-body[data-page="work"] [data-pages]:not([data-pages~="work"]),
+body[data-page="highlights"] [data-pages]:not([data-pages~="highlights"]),
 body[data-page="collections"] [data-pages]:not([data-pages~="collections"]),
 body[data-page="about"] [data-pages]:not([data-pages~="about"]) { display: none !important; }
 .bar-nav a[aria-current="page"]::after { transform: scaleX(1); background: var(--accent); }

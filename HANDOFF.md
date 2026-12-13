@@ -78,7 +78,7 @@ supported as a fallback, which `download_album()` picks from the token shape.
   Two columns on phones too (2026-12-13; was one tall column), labels
   stacked title over place. Tile labels show the place on Home only; Work
   rows are too narrow (the lightbox already shows title — place — month).
-- **Highlights page (`/work/`):** since 2026-12-13 the old Work page is
+- **Highlights page (`/highlights/`, was `/work/` until 2026-12-13; no redirect, owner said nobody has the old link):** since 2026-12-13 the old Work page is
   called Highlights and shows the ★ photos in their order (the owner chose
   to merge the two sets; the *On Work page* checkmark and its
   `onWork()`/`on_work()` rule were removed, the data left as saved). The

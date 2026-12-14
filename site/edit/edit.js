@@ -361,8 +361,8 @@
     shownNote();
     refreshSave();
   });
-  // Highlights No.: its place on the Highlights page and in the home
-  // slideshow (the first one also leads the home page). Newly starred: last.
+  // Highlights No.: its place on the Highlights page (No. 1 also opens the
+  // home page and its slideshow; the rest there are random). Newly starred: last.
   function fillHighPos(p, starNow, keepTyped) {
     const inp = $("f-hpos");
     const others = doc.highlights.filter((x) => x !== p.id && all.some((q) => q.id === x)).length;
@@ -835,7 +835,7 @@
       : ordered().filter((p) => M.isShown(doc, p));
     $("ro-h").textContent = c ? c.name : high ? "★ Highlights" : "All photos";
     $("ro-hint").textContent = (c ? `Order of this collection (${list.length}). `
-      : high ? `Order of the ${list.length} highlights: the Highlights page and the home slideshow; the first one always leads the home page. `
+      : high ? `Order of the ${list.length} highlights on the Highlights page. The first one always opens the home page and its slideshow; the others there are picked at random. `
       : `Order of the ${list.length} photos in this app (visitors see ★ highlights and collections; use the ★ filter to order the Highlights page). Hidden photos keep their places. `)
       + "Drag a photo by ⠿, or nudge it with ‹ ›. Tap photos to select several and move them together. Then Save.";
     roSel.clear(); roSelUpdate();

@@ -132,7 +132,7 @@ background) and opens full screen.
 - **Photo:** tap one to set its **title**, **collection** (pick one or
   *New collection…*), its **No. in the collection**, **★ Highlight** (on the
   Highlights page and Home) and its **Highlights No.** (its place on the
-  Highlights page and in the slideshow; No. 1 always leads the Home page).
+  Highlights page; No. 1 always opens the Home page and its slideshow).
   Also shows when it was taken and added,
   and whether the photo kept its **location** (yes/no only; coordinates are
   never published). Swipe or use the arrows for the next photo. **Save**
@@ -190,7 +190,7 @@ background) and opens full screen.
   see that order; hidden ones keep their places); with a
   collection's filter selected it orders **that collection** (its first photo
   is the cover); with the **★** filter it orders the **highlights** (the
-  Highlights page and the slideshow; the first one leads the Home page). Drag a photo by **⠿**, or nudge it with
+  Highlights page; the first one always opens the Home page and its slideshow). Drag a photo by **⠿**, or nudge it with
   **‹ ›**, then **Save** (one save for the whole order). For long lists:
   **Oldest first / Newest first** sorts by date taken as a starting point;
   **tap photos** to select several, then move them together **To start**,
@@ -271,8 +271,9 @@ the photo's title and link filled in.
 - **Highlights gallery:** justified rows: every photo in a row is the same height,
   widths follow each photo's shape (portrait, 4:3, 16:9, square), and each
   row spans the page. Nothing is cropped; the last row isn't stretched.
-- **Opening slideshow:** photos you mark *Highlight* in the app, in the
-  highlights' own order (★ filter → Order in the app; up to 12). With none marked, it shows the newest few photos and
+- **Opening slideshow:** 12 of your ★ photos: your No. 1 always first, then
+  11 others picked at random from all your highlights, different on each
+  visit (★ filter → Order in the app sets No. 1). With none marked, it shows the newest few photos and
   a random mix of the rest. One highlight shows as a single still image.
 - **Collections:** once you make a collection in the app, links appear above
   the gallery: *Highlights* plus each collection with its count. Choosing one shows

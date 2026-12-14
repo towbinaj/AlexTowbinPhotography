@@ -83,7 +83,8 @@ supported as a fallback, which `download_album()` picks from the token shape.
   to merge the two sets; the *On Work page* checkmark and its
   `onWork()`/`on_work()` rule were removed, the data left as saved). The
   editor's photo screen has *★ Highlight* + *Highlights No.* in its place.
-  Home shows the first highlight then a random 7 (`homePicks()`). On phones
+  Home shows the first highlight then a random 7, and the slideshow the
+  first then a random 11 (`firstThenRandom()`, 2026-12-14). On phones
   ≤400px the header links tighten; ≤350px hides the Collections link.
 - **Work gallery (rows):** justified rows (`rowsLayout()` in app.js): equal
   height per row, widths from aspect ratio, no cropping; target row height

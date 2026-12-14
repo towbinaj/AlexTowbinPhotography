@@ -159,8 +159,9 @@
   function validEmail(v) { return typeof v === "string" && /^[^@\s<>"]+@[^@\s<>"]+\.[a-z]{2,}$/i.test(v.trim()) ? v.trim() : ""; }
 
   // ---------------- hero slideshow ----------------
-  // Highlighted photos (set in the editor app) are the slideshow, in main page
-  // order. With none, it shows the newest few, then a random sample.
+  // The slideshow: highlight No. 1 first, then 11 others picked at random
+  // from all the highlights (new on each visit). With none, it shows the
+  // newest few, then a random sample.
   const MAX_SLIDES = 12;
   function highlightsFrom(raw) {
     // In the highlights' own order (set in the editor: ★ filter, then Order).
@@ -171,18 +172,19 @@
     }
     return out;
   }
-  // Home "Selected work": the first highlight, then a random 7 of the rest.
+  // The first highlight, then a random n - 1 of the rest. Used for the
+  // slideshow and for Home "Selected work" (each picks on its own).
   const HOME_COUNT = 8;
-  function homePicks(list) {
+  function firstThenRandom(list, n) {
     const rest = list.slice(1);
     for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-    return list.slice(0, 1).concat(rest.slice(0, HOME_COUNT - 1));
+    return list.slice(0, 1).concat(rest.slice(0, n - 1));
   }
   function hero(highlights) {
     const media = $("hero-media");
     $("hero-count").textContent = `${pad2(allPhotos.length)} photographs`;
     const rest = allPhotos.slice(3).sort(() => Math.random() - 0.5);
-    const picks = highlights.length ? highlights.slice(0, MAX_SLIDES) : allPhotos.slice(0, 3).concat(rest).slice(0, 6);
+    const picks = highlights.length ? firstThenRandom(highlights, MAX_SLIDES) : allPhotos.slice(0, 3).concat(rest).slice(0, 6);
     const slides = picks.map((p, i) => {
       const s = document.createElement("div"); s.className = "slide";
       s.appendChild(makeImg(p, "(max-width: 860px) 100vw, 45vw", i === 0));
@@ -712,7 +714,7 @@
       // a random 7; with none starred yet, the first few photos), with a link
       // to the Highlights page.
       hero(highlights);
-      photos = highlights.length ? homePicks(highlights) : allPhotos.slice(0, HOME_COUNT);
+      photos = highlights.length ? firstThenRandom(highlights, HOME_COUNT) : allPhotos.slice(0, HOME_COUNT);
       $("view-all").textContent = "View all highlights →";
       $("view-all-2").textContent = highlights.length > photos.length ? `View all ${highlights.length} highlights →` : "View all highlights →";
     }

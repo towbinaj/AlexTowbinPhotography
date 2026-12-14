@@ -67,8 +67,8 @@ to Pages when R2 isn't configured. Photos are **never committed**.
   order; the old *On Work page* checkmark (`on_work` / `off_work`, still in
   curation.json, ignored) was retired. Unstarred photos still appear in
   their collection and on share pages. Home "Selected work" = the first
-  highlight, then a random 7 of the rest (`homePicks()` in app.js); the
-  slideshow is the first 12.
+  highlight, then a random 7 of the rest; the slideshow = the first
+  highlight, then a random 11 (`firstThenRandom()` in app.js).
 - **Locations are city / state-region / country only** (owner's rule). Never
   store or publish coordinates or anything finer; picks come from the
   built-in GeoNames list so names stay standard. The `located` flag (photo

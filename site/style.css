@@ -181,8 +181,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 /* Prints share a baseline, so the names line up across a row. */
 .cgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px 32px; align-items: end; }
 .ccard { display: block; }
-/* Prints fill the column; one taller than 3:4 gets narrower instead of towering over the row. */
-.ccard img { display: block; width: min(100%, calc(100% * var(--r) / .75)); height: auto; box-shadow: 0 8px 20px rgba(0, 0, 0, .35); }
+/* Covers in a year share one height: the widest (--rmax) fills its column, the others get narrower. */
+.ccard img { display: block; width: min(100%, calc(100% * var(--r) / var(--rmax))); height: auto; box-shadow: 0 8px 20px rgba(0, 0, 0, .35); }
 .ccard .cname { display: block; margin-top: 16px; font: 400 28px/32px var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .15s var(--ease); }
 .ccard:hover .cname { color: var(--accent); }
 .ccard .ccount { display: block; margin-top: 4px; color: var(--muted); }

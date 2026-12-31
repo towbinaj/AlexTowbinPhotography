@@ -645,7 +645,10 @@
     $("cyears").replaceChildren(...[...years].sort((a, b) => b[0].localeCompare(a[0])).map(([y, cs]) => {
       const s = document.createElement("section"); s.className = "cyear";
       const h = document.createElement("h2"); h.textContent = y || "More";
-      const g = document.createElement("div"); g.className = "cgrid"; g.append(...cs.map((c) => coverCard(c, y)));
+      const g = document.createElement("div"); g.className = "cgrid";
+      // Up to square: a landscape cover is shorter instead of shrinking the rest.
+      g.style.setProperty("--rmax", String(Math.min(1, Math.max(...cs.map((c) => c.items[0].w / c.items[0].h)))));
+      g.append(...cs.map((c) => coverCard(c, y)));
       s.append(h, g);
       return s;
     }));

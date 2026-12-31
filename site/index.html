@@ -66,8 +66,8 @@
 
     <!-- Page top on the other three pages: label, title, count (as on publications). -->
     <section class="page-head" id="page-head" aria-label="Page" data-pages="highlights collections about">
-      <p class="eyebrow" id="page-eyebrow">Photography</p>
-      <h1><span id="work-title" data-pages="highlights">Highlights</span><span data-pages="collections">Collections</span><span data-pages="about">About</span></h1>
+      <p class="eyebrow" id="page-eyebrow"><span data-pages="highlights collections">Photography</span><span data-pages="about">About</span></p>
+      <h1><span id="work-title" data-pages="highlights">Highlights</span><span data-pages="collections">Collections</span><span data-pages="about">{{AUTHOR}}</span></h1>
       <p class="page-sub" id="page-sub" data-pages="highlights collections"></p>
       <nav class="chips" id="collections" aria-label="Collections" hidden data-pages="highlights"></nav>
     </section>
@@ -92,6 +92,7 @@
       <div class="prints" id="prints" hidden>
         <h2 class="mono label">Prints &amp; inquiries</h2>
         <p id="prints-text"></p>
+        <a class="btn" id="prints-btn" href="#">Email about a print</a>
       </div>
     </section>
 

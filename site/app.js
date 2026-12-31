@@ -150,8 +150,8 @@
     if (printsEmail) {
       const t = $("prints-text"); t.textContent = "";
       const m = document.createElement("a"); m.href = "mailto:" + printsEmail; m.textContent = printsEmail;
-      t.append("Interested in a print, or in licensing a photograph? Email ", m,
-        ", with the photo's title or link (the Inquire button under each photo fills that in).");
+      t.append("For a print, or to license a photograph, email ", m, " with the photo’s title or link.");
+      $("prints-btn").href = `mailto:${printsEmail}?subject=${encodeURIComponent("Print inquiry")}`;
       $("prints").hidden = false;
       $("lb-inquire").hidden = false;
     }

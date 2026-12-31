@@ -20,7 +20,6 @@
   --sans: "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --ease: cubic-bezier(.22, 1, .36, 1);
-  --print-shadow: drop-shadow(0 24px 48px rgba(0, 0, 0, .5));
   color-scheme: dark;
 }
 @media (max-width: 880px) { :root { --barh: 54px; --edge: 16px; --gap: 12px; } }
@@ -181,21 +180,26 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   .ccard .ccount { margin-top: 4px; font-size: 11px; letter-spacing: .04em; }
 }
 
-/* About: the bio, with the first highlight beside it (a framed print shown whole, never cropped). */
-.about { padding: 48px var(--pad) 0; display: grid; grid-template-columns: minmax(0, 60ch) minmax(0, 1fr); grid-template-areas: "text fig" "prints fig"; grid-template-rows: auto 1fr; column-gap: 80px; align-items: start; }
+/* About: the bio (a large opening paragraph, then smaller text, as on publications),
+   with the first highlight hung on the page's right edge, shown whole, never cropped. */
+.about { padding: 48px var(--pad) 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); grid-template-areas: "text fig" "prints fig"; grid-template-rows: auto 1fr; column-gap: clamp(40px, 5.6vw, 80px); align-items: start; }
+.about-text, .prints { max-width: 660px; }
 .about-text { grid-area: text; display: grid; gap: 20px; }
-.about-text p, .prints p { margin: 0; font: 400 clamp(21px, 1.9vw, 28px)/1.36 var(--serif); }
+.about-text p, .prints p { margin: 0; font-size: 17px; line-height: 28px; color: var(--fg-2); }
+.about-text p:first-child { margin-bottom: 4px; font: 400 clamp(24px, 2.1vw, 32px)/1.3 var(--serif); color: var(--fg); }
 .prints { grid-area: prints; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
 .prints .label { margin: 0 0 12px; color: var(--accent); }
-.about-fig { grid-area: fig; margin: 0; position: sticky; top: calc(var(--barh) + 32px); display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.about-print { display: block; max-width: 100%; }
-.about-print img { display: block; max-width: 100%; max-height: min(64vh, 720px); width: auto; height: auto; object-fit: contain; filter: var(--print-shadow); opacity: 0; transition: opacity .5s var(--ease); }
+.prints .btn { margin-top: 20px; }
+.about-fig { grid-area: fig; justify-self: end; margin: 0; position: sticky; top: calc(var(--barh) + 32px); }
+.about-print { display: block; }
+.about-print img { display: block; max-width: 100%; max-height: min(72vh, 760px); width: auto; height: auto; object-fit: contain; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); opacity: 0; transition: opacity .5s var(--ease); }
 .about-print img.loaded { opacity: 1; }
-.about-fig figcaption { display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.about-fig figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; }
 @media (max-width: 900px) {
   .about { padding-top: 28px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "fig" "prints"; grid-template-rows: none; }
-  .about-fig { position: static; margin-top: 40px; }
-  .about-print img { max-height: 70svh; }
+  .about-text p, .prints p { font-size: 16px; line-height: 26px; }
+  .about-fig { position: static; justify-self: start; margin-top: 40px; }
+  .about-print img { max-height: 90svh; }
 }
 
 /* Footer: copyright on every page, then the small links */
@@ -206,7 +210,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .footer-meta .to-top { margin-left: auto; }
 .footer-meta a { transition: color .15s var(--ease); }
 .footer-meta a:hover { color: var(--fg); }
-.prints a, .rights-contact a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .2em; }
+.prints p a, .rights-contact a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .2em; }
 @media (max-width: 700px) { .footer { margin-top: 64px; } .footer-meta .to-top { margin-left: 0; } }
 
 body[data-page="home"] .footer { margin-top: 0; } /* follows the opening screen directly */

@@ -71,6 +71,9 @@ supported as a fallback, which `download_album()` picks from the token shape.
   can't publish an empty site.
 
 ## Front end (`site/`)
+- **About (2026-12-31):** laid out like publications' About (label "About", name
+  as title, large first paragraph, smaller rest) plus an *Email about a print*
+  button. Owner chose to keep the No. 1 highlight there, not a portrait.
 - **Home is one screen (2026-12-31):** "Selected work" (8 random highlights)
   was removed, with its staggered-column layout, since it duplicated Highlights. Slides open
   in the viewer on Home. Home-gallery notes below are history.

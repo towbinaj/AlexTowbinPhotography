@@ -149,9 +149,8 @@
     printsEmail = validEmail(cfg.prints_email);
     if (printsEmail) {
       const t = $("prints-text"); t.textContent = "";
-      const m = document.createElement("a"); m.href = "mailto:" + printsEmail; m.textContent = printsEmail;
+      const m = document.createElement("a"); m.href = `mailto:${printsEmail}?subject=${encodeURIComponent("Print inquiry")}`; m.textContent = printsEmail;
       t.append("For a print, or to license a photograph, email ", m, " with the photo’s title or link.");
-      $("prints-btn").href = `mailto:${printsEmail}?subject=${encodeURIComponent("Print inquiry")}`;
       $("prints").hidden = false;
       $("lb-inquire").hidden = false;
     }

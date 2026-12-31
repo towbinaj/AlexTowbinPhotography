@@ -26,9 +26,6 @@
     return;
   }
   for (const a of document.querySelectorAll("[data-nav]")) if (a.dataset.nav === PAGE) a.setAttribute("aria-current", "page");
-  if (PAGE === "highlights") { // the full gallery's heading
-    const t = $("work-title"); t.textContent = "Highlights";
-  }
 
   // ---------------- visitor counts (GoatCounter, optional) ----------------
   // No cookies, no third-party script: each count is a tiny image request to
@@ -91,6 +88,23 @@
     return img;
   }
 
+  // The wall label under a print, the same everywhere: the title, then place
+  // and date in small type. Text only. Returns false when there's nothing to say.
+  function wallLabel(el, title, details) {
+    const parts = [title, ...details].filter(Boolean);
+    el.textContent = "";
+    if (!parts.length) return false;
+    const t = document.createElement("span"); t.className = "cap-t"; t.textContent = parts[0];
+    el.append(t);
+    if (parts.length > 1) {
+      const d = document.createElement("span"); d.className = "cap-p"; d.textContent = parts.slice(1).join(" · ");
+      el.append(" ", d); // the space keeps the two apart for screen readers and copied text
+    }
+    return true;
+  }
+  const fullLabel = (el, p) => wallLabel(el, p.caption, [window.PhotoMeta.placeLabel(p.place), monthYear(p.taken)]);
+  const countOf = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
   // ---------------- chrome ----------------
   function applyConfig(cfg) {
     const name = cfg.name || (cfg.title || "Photography").replace(/\s+Photography$/i, "");
@@ -114,7 +128,8 @@
     if (cfg.instagram) {
       const handle = cfg.instagram.replace(/^@/, "");
       const url = `https://www.instagram.com/${encodeURIComponent(handle)}/`;
-      for (const a of [$("nav-insta"), $("marquee")]) { a.href = url; a.hidden = false; }
+      for (const a of [$("nav-insta"), $("foot-insta")]) { a.href = url; a.hidden = false; }
+      $("foot-insta").textContent = `Instagram @${handle} ↗`;
       const contact = $("rights-contact");
       const email = validEmail(cfg.prints_email);
       contact.append("For licensing, prints, or permission to use an image, ");
@@ -126,16 +141,6 @@
       link.href = url; link.target = "_blank"; link.rel = "noopener"; link.textContent = "@" + handle;
       contact.append(link, " on Instagram.");
       contact.hidden = false;
-      const track = $("marquee-track");
-      const item = () => {
-        const d = document.createElement("div"); d.className = "marquee-item";
-        d.innerHTML = `<span>Follow along</span><span class="star">✦</span><em></em><span class="star">✦</span>`;
-        d.querySelector("em").textContent = "@" + handle;
-        return d;
-      };
-      for (let i = 0; i < 4; i++) track.appendChild(item()); // two identical halves → seamless loop
-    } else {
-      $("marquee").hidden = true;
     }
 
     if (cfg.about) {
@@ -182,7 +187,7 @@
   }
   function hero(highlights) {
     const media = $("hero-media");
-    $("hero-count").textContent = `${pad2(allPhotos.length)} photographs`;
+    $("hero-count").textContent = countOf(allPhotos.length, "photograph");
     const rest = allPhotos.slice(3).sort(() => Math.random() - 0.5);
     const picks = highlights.length ? firstThenRandom(highlights, MAX_SLIDES) : allPhotos.slice(0, 3).concat(rest).slice(0, 6);
     const slides = picks.map((p, i) => {
@@ -281,15 +286,9 @@
       frame.style.aspectRatio = `${p.w} / ${p.h}`;
       frame.appendChild(makeImg(p, "33vw", false));
       const meta = document.createElement("div");
-      meta.className = "meta mono";
-      // Label: title (or month), then the place, if any, in a dimmer tone.
-      const cap = document.createElement("span"); cap.className = "cap";
-      const capT = document.createElement("span"); capT.className = "cap-t"; capT.textContent = p.caption || monthYear(p.taken);
-      cap.append(capT);
-      const place = window.PhotoMeta.placeLabel(p.place);
-      if (place) { const capP = document.createElement("span"); capP.className = "cap-p"; capP.textContent = place; cap.append(capP); }
-      const num = document.createElement("span"); num.textContent = pad2(i + 1);
-      meta.append(num, cap);
+      meta.className = "meta label-wall";
+      // Label: title (or month), then the place, if any.
+      wallLabel(meta, p.caption || monthYear(p.taken), [window.PhotoMeta.placeLabel(p.place)]);
       a.append(frame, meta);
       a.addEventListener("click", (e) => { e.preventDefault(); openPhoto(i, frame.firstChild); });
       if (reduceMotion) a.classList.add("in"); else io.observe(a);
@@ -303,8 +302,11 @@
     const n = columnCount();
     masonry.className = `masonry ${view}`;
     cols = Array.from({ length: n }, () => { const c = document.createElement("div"); c.className = "col"; return c; });
-    const heights = new Array(n).fill(0);
+    masonry.replaceChildren(...cols);
     const colWidth = masonry.clientWidth / n;
+    // Column heights in column widths, counting the second column's lower start
+    // (the stagger in style.css) so the wall ends evenly.
+    const heights = cols.map((c) => (parseFloat(getComputedStyle(c).marginTop) || 0) / colWidth);
     tiles.forEach((t, i) => {
       const p = photos[i];
       let k = 0;
@@ -313,22 +315,7 @@
       t.querySelector("img").sizes = `${Math.ceil(colWidth)}px`;
       cols[k].appendChild(t);
     });
-    masonry.replaceChildren(...cols);
-    parallax();
   }
-
-  // Columns drift at slightly different speeds while scrolling (stream view).
-  const speeds = [0, -0.06, -0.025];
-  let ticking = false;
-  function parallax() {
-    ticking = false;
-    const on = view === "stream" && cols.length > 1 && !reduceMotion;
-    const y = -masonry.getBoundingClientRect().top;
-    cols.forEach((c, i) => { c.style.transform = on ? `translate3d(0, ${Math.max(0, y) * (speeds[i] || 0)}px, 0)` : ""; });
-  }
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(parallax); } }, { passive: true });
-
-
 
   // Run `fn` as a view transition. If another one interrupts it, the DOM update
   // still happens; the rejected animation promises are expected, so swallow them.
@@ -363,10 +350,8 @@
   function fillBar() {
     const p = photos[current];
     $("lb-count").textContent = `${pad2(current + 1)} / ${pad2(photos.length)}`;
-    // Museum-label style: title — place — date. Places are plain text (city/state/country).
-    const label = [p.caption, window.PhotoMeta.placeLabel(p.place), monthYear(p.taken)].filter(Boolean).join(" — ");
-    $("lb-caption").textContent = label;
-    $("lb-info-text").textContent = label; // phones: own line (the bar is too narrow)
+    fullLabel($("lb-caption"), p);
+    const label = fullLabel($("lb-info-text"), p); // phones: own line (the bar is too narrow)
     const inColl = collLink(p);
     $("lb-info").hidden = !label && !inColl;
     if (printsEmail) $("lb-inquire").href = inquireHref(p);
@@ -565,7 +550,7 @@
 
   // ---------------- collections ----------------
   // Named series from the data repo (set in the editor app). When there are
-  // any, a row of links above the gallery switches between "All" and each
+  // any, a row of pills in the page top switches between Highlights and each
   // collection (shown in its own order); #collection-<name> links to one.
   // Hidden while there are none. The data is untrusted: names cleaned like
   // titles, only known photo ids, a photo in one collection at most.
@@ -608,6 +593,9 @@
       };
       add("Highlights", null, workPhotos.length);
       for (const c of list) add(c.name, c.slug, c.items.length);
+      // Phones: the pills scroll sideways; keep the chosen one in view.
+      const on = nav.querySelector('[aria-pressed="true"]');
+      if (on) nav.scrollLeft += on.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - on.offsetWidth) / 2;
     }
     const api = {
       init(raw) {
@@ -623,12 +611,14 @@
         photos = c ? c.items : workPhotos;
         if (c) counter.event(`collection/${c.slug}`, c.name);
         title.replaceChildren(...(c ? [document.createTextNode(c.name)] : allTitle.map((n) => n.cloneNode(true))));
+        $("page-eyebrow").textContent = c ? "Collection" : "Photography";
+        $("page-sub").textContent = countOf(photos.length, "photograph");
         tiles.length = 0;
         buildTiles();
         layout();
         render();
         if (!/^#photo-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search + api.hash());
-        if (scroll) $("work").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+        if (scroll) $("page-head").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
       },
       hash: () => (active ? "#collection-" + active : ""),
       parse: (raw) => clean(raw), // [{name, slug, items}] for the header link and the Collections page
@@ -657,7 +647,7 @@
       const f = document.createElement("span"); f.className = "cframe";
       f.appendChild(makeImg(p, "(max-width: 700px) 100vw, 33vw", false));
       const n = document.createElement("span"); n.className = "cname"; n.textContent = c.name;
-      const k = document.createElement("span"); k.className = "ccount mono"; k.textContent = `${c.items.length} photograph${c.items.length === 1 ? "" : "s"}`;
+      const k = document.createElement("span"); k.className = "ccount mono"; k.textContent = countOf(c.items.length, "photograph");
       a.append(f, n, k);
       a.addEventListener("click", () => counter.event(`collection/${c.slug}`, c.name));
       grid.appendChild(a);
@@ -673,7 +663,7 @@
     link.href = `${ROOT}highlights/#photo-${encodeURIComponent(p.id)}`;
     link.setAttribute("aria-label", `View in the gallery: ${altText(p)}`);
     link.replaceChildren(makeImg(p, "(max-width: 900px) 100vw, 45vw", true));
-    $("about-cap").textContent = [p.caption, window.PhotoMeta.placeLabel(p.place), monthYear(p.taken)].filter(Boolean).join(" — ");
+    fullLabel($("about-cap"), p);
     $("about-fig").hidden = false;
   }
 
@@ -704,11 +694,16 @@
     const collections = groups.parse(rawCollections);
     photoColl = new Map(collections.flatMap((c) => c.items.map((p) => [p.id, c])));
     $("nav-collections").hidden = !collections.length;
-    if (PAGE === "collections") { renderCollections(collections); return; }
+    if (PAGE === "collections") {
+      renderCollections(collections);
+      if (collections.length) $("page-sub").textContent = countOf(collections.length, "collection");
+      return;
+    }
     if (PAGE === "about") { aboutPhoto(highlights[0] || allPhotos[0]); return; }
     if (!allPhotos.length || (PAGE === "highlights" && !workPhotos.length && !collections.length)) {
       $("empty").hidden = false; $("hero-media").hidden = true; return;
     }
+    if (PAGE === "highlights") $("page-sub").textContent = countOf(workPhotos.length, "photograph");
     if (PAGE === "home") {
       // Home: the intro, the slideshow, and 8 highlights (the first one, then
       // a random 7; with none starred yet, the first few photos), with a link

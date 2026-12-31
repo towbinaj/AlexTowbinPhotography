@@ -83,7 +83,13 @@ to Pages when R2 isn't configured. Photos are **never committed**.
   `placeFor()` in meta.js = `place_for()` in build.py.
 - **Instagram (@towbinaj)** is linked, not embedded. A live feed needs a
   Meta token that expires every 60 days, which was rejected.
-- Design: dark, editorial, modern. Not a template look.
+- Design: dark, editorial, modern. Not a template look. **Sister site of
+  publications.alextowbin.com** (owner, 2026-12-31): keep the top bar, tinted
+  page tops, labels, pills, type and footer in step with it; this site may be
+  more artistic (huge name, slideshow, staggered wall, ochre accent). Owner
+  chose **always dark** (no light mode) and **slideshow-only motion** (plus
+  photo reveals and the viewer's morph): no grain, parallax, pulsing or
+  scrolling footer.
 
 ## Layout
 ```

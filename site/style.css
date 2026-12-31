@@ -66,6 +66,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 
 /* The label above every title */
 .eyebrow { margin: 0 0 16px; color: var(--accent); }
+.eyebrow a:hover { text-decoration: underline; text-underline-offset: .3em; }
 
 /* Page tops: one flat tint across the page, as on publications */
 .page-head { padding: 40px var(--pad) 32px; background: var(--cover); }
@@ -111,10 +112,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 @keyframes rise { to { transform: none; } }
 .hero-tag { max-width: 36ch; margin: 28px 0 0; color: var(--fg-2); font-size: 18px; line-height: 28px; opacity: 0; animation: fade .5s .3s var(--ease) forwards; }
 @keyframes fade { to { opacity: 1; } }
-.hero-foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.scroll-cue { transition: color .15s var(--ease); }
-.scroll-cue:hover { color: var(--fg); }
-
+.hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .hero-media { position: relative; overflow: hidden; min-height: 60vh; }
 .hero-media .slide { position: absolute; inset: 0 0 32px; /* room for the counter, so it never sits on a print */ clip-path: inset(100% 0 0 0); transition: clip-path 1.4s var(--ease); }
 .hero-media .slide.on { clip-path: inset(0 0 0 0); z-index: 1; }
@@ -129,37 +127,20 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; grid-template-rows: auto auto; padding-block: 20px 24px; gap: 28px; }
-  .hero-media { order: -1; height: 46svh; min-height: 0; }
+  .hero-media { order: -1; height: 40svh; min-height: 0; }
   .hero-index { display: none; }
   .hero-media .slide { inset: 0; }
   .hero-tag { margin-top: 20px; font-size: 16px; line-height: 24px; }
-  .hero-foot { margin-top: 32px; }
+  .hero-foot { margin-top: 24px; padding-top: 16px; }
 }
 
 /* Galleries */
 .work { padding: 32px var(--pad) 0; }
-body[data-page="home"] .work { padding-top: 96px; }
-.work-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 48px; }
-.section-title { margin: 0; font: 400 clamp(44px, 6.5vw, 104px)/.9 var(--serif); letter-spacing: -.03em; }
-.section-title em { color: var(--accent); }
-.view-all { font: 500 14px/20px var(--sans); color: var(--accent); white-space: nowrap; }
-.view-all:hover { text-decoration: underline; text-underline-offset: .2em; }
-.more-link { margin: 64px 0 0; text-align: center; }
-.btn { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); font: 500 14px/1 var(--sans); transition: border-color .15s var(--ease), transform .15s var(--ease); }
+.btn { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); color: var(--fg); font: 500 14px/1 var(--sans); transition: border-color .15s var(--ease), transform .15s var(--ease); }
 .btn:hover { border-color: var(--accent); }
 .btn:active { transform: scale(.98); }
-@media (max-width: 700px) {
-  body[data-page="home"] .work { padding-top: 64px; }
-  .work-head { flex-wrap: wrap; margin-bottom: 24px; }
-  .more-link { margin-top: 40px; }
-}
-
-.masonry { display: flex; gap: var(--gap); align-items: flex-start; }
-.col { flex: 1; display: flex; flex-direction: column; gap: 32px; min-width: 0; }
-/* Hung staggered, like a gallery wall */
-.masonry.stream .col:nth-child(2) { margin-top: 112px; }
 /* Highlights: justified rows (widths set by JS from each photo's shape) */
-.masonry.rows { flex-direction: column; align-items: stretch; column-gap: 16px; row-gap: 28px; }
+.masonry.rows { display: flex; flex-direction: column; column-gap: 16px; row-gap: 28px; }
 .masonry.rows .row { display: flex; gap: 16px; align-items: flex-start; }
 .masonry.rows .ph { min-width: 0; }
 .masonry.rows .cap-p { display: none; } /* too narrow; the photo viewer shows it */
@@ -181,11 +162,6 @@ body[data-page="home"] .work { padding-top: 96px; }
 }
 .ph .meta { display: flex; flex-direction: column; gap: 2px; padding-top: 12px; }
 .ph .meta > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 599px) {
-  .col { gap: 24px; }
-  .masonry.stream .col:nth-child(2) { margin-top: 56px; }
-  .ph .meta { padding-top: 8px; }
-}
 .empty { color: var(--muted); padding: 80px 0; text-align: center; }
 
 /* Collections page: one cover per series, shown whole (never cropped). */
@@ -232,6 +208,8 @@ body[data-page="home"] .work { padding-top: 96px; }
 .footer-meta a:hover { color: var(--fg); }
 .prints a, .rights-contact a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .2em; }
 @media (max-width: 700px) { .footer { margin-top: 64px; } .footer-meta .to-top { margin-left: 0; } }
+
+body[data-page="home"] .footer { margin-top: 0; } /* follows the opening screen directly */
 
 /* Discourage saving: no drag, no iOS long-press menu, no selection */
 .ph, .hero-media, .lb-stage, .about-print { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

@@ -71,9 +71,13 @@ supported as a fallback, which `download_album()` picks from the token shape.
   can't publish an empty site.
 
 ## Front end (`site/`)
+- **Home is one screen (2026-12-31):** "Selected work" (8 random highlights)
+  was removed, with its staggered-column layout, since it duplicated Highlights. Slides open
+  in the viewer on Home. Home-gallery notes below are history.
 - **Restyle to match publications.alextowbin.com (2026-12-31):** 60px top bar
   with the page links beside the name; `.page-head` (label, title, count,
-  collection pills on a tinted band) opens Highlights, Collections and About;
+  on a tinted band) opens Highlights, Collections and About; collection pills
+  show only while a collection is open, never on Highlights itself (owner);
   one wall label everywhere (`wallLabel()` in app.js: title, then place ·
   date); quiet text footer. Removed: film grain, column parallax, pulsing dot,
   the Instagram marquee, the 01/02 tile numbers. Notes below that mention
@@ -404,6 +408,10 @@ need upkeep); first-party Actions pinned by major tag; hidden photos are
 unlisted, not private (owner's choice).
 
 ## Open items / ideas
+- **Future idea (owner, 2026-12-31): a way to filter highlights.** Not built.
+  Photos already carry places and tags, so filtering by city or theme could
+  reuse the `.chips` pills in `.page-head`. It must filter *within* the
+  highlights, never jump to a collection.
 1. ~~Google Search Console~~ Done 2026-11-27: verified as a URL-prefix
    property (`https://photo.alextowbin.com/`) with the file
    `site/google200abc424b5554f0.html` (the domain TXT route never verified);

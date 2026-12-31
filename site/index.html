@@ -48,14 +48,15 @@
   </header>
 
   <main id="top">
+    <!-- Home is just this: the name and the highlights slideshow. -->
     <section class="hero" aria-label="Introduction" data-pages="home">
       <div class="hero-text">
         <p class="eyebrow">Photography</p>
         <h1 class="hero-name" id="hero-name"></h1>
         <p class="hero-tag" id="hero-tag"></p>
-        <div class="hero-foot mono">
-          <a href="#work" class="scroll-cue">Scroll to view the work</a>
-          <span id="hero-count"></span>
+        <div class="hero-foot">
+          <a class="btn" href="{{ROOT}}highlights/">View highlights →</a>
+          <span class="mono" id="hero-count"></span>
         </div>
       </div>
       <div class="hero-media" id="hero-media">
@@ -71,14 +72,9 @@
       <nav class="chips" id="collections" aria-label="Collections" hidden data-pages="highlights"></nav>
     </section>
 
-    <section class="work" id="work" aria-label="Photographs" data-pages="home highlights">
-      <div class="work-head" data-pages="home">
-        <h2 class="section-title">Selected <em>work</em></h2>
-        <a class="view-all" id="view-all" href="{{ROOT}}highlights/">View all highlights →</a>
-      </div>
+    <section class="work" id="work" aria-label="Photographs" data-pages="highlights">
       <div class="masonry" id="masonry"></div>
       <p class="empty mono" id="empty" hidden>New photographs coming soon.</p>
-      <p class="more-link" data-pages="home"><a class="btn" id="view-all-2" href="{{ROOT}}highlights/">View all highlights →</a></p>
     </section>
 
     <section class="colls" id="colls" aria-label="Collections" data-pages="collections">

@@ -81,8 +81,8 @@ supported as a fallback, which `download_album()` picks from the token shape.
   "1 / 12"), sized by container units from `--r`; prints hold still (the slow zoom
   is gone); the slideshow pauses on hover or keyboard focus; the "770
   photographs" count was removed (it sat beside a button to 23 highlights).
-- **About (2026-12-31):** laid out like publications' About (label "About", name
-  as title, large first paragraph, smaller rest) with one email link
+- **About (2026-12-31):** laid out like publications' About (title "About",
+  like the other pages, owner; large first paragraph, smaller rest) with one email link
   for prints (no button, owner). Owner chose to keep the No. 1 highlight there, not a portrait.
 - **Home is one screen (2026-12-31):** "Selected work" (8 random highlights)
   was removed, with its staggered-column layout, since it duplicated Highlights. Slides open

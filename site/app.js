@@ -715,7 +715,6 @@
     $("nav-collections").hidden = !collections.length;
     if (PAGE === "collections") {
       renderCollections(collections);
-      if (collections.length) $("page-sub").textContent = `${countOf(collections.reduce((n, c) => n + c.items.length, 0), "photograph")} in ${countOf(collections.length, "collection")}`;
       return;
     }
     if (PAGE === "about") { aboutPhoto(highlights[0] || allPhotos[0]); return; }

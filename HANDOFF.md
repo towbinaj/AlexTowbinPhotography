@@ -71,6 +71,8 @@ supported as a fallback, which `download_album()` picks from the token shape.
   can't publish an empty site.
 
 ## Front end (`site/`)
+- **No total on Collections (owner, 2026-12-31):** the "N photographs in N
+  collections" line was removed; each cover keeps its own count.
 - **Highlights four across (owner chose, 2026-12-31):** `hang()` in app.js, same
   size as the Collections covers; an open collection keeps the denser justified
   rows (`layout()`), since one can hold hundreds of photos.

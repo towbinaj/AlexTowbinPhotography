@@ -51,7 +51,6 @@
     <!-- Home is just this: the name and the highlights slideshow. -->
     <section class="hero" aria-label="Introduction" data-pages="home">
       <div class="hero-text">
-        <p class="eyebrow">Photography</p>
         <h1 class="hero-name" id="hero-name"></h1>
         <p class="hero-tag" id="hero-tag"></p>
         <a class="btn" href="{{ROOT}}highlights/">View highlights →</a>
@@ -59,9 +58,10 @@
       <div class="hero-media" id="hero-media"></div>
     </section>
 
-    <!-- Page top on the other three pages: label, title, count (as on publications). -->
+    <!-- Page top on the other three pages: title and count. An open collection adds the way back. -->
     <section class="page-head" id="page-head" aria-label="Page" data-pages="highlights collections about">
-      <p class="eyebrow" id="page-eyebrow"><span data-pages="highlights collections">Photography</span><span data-pages="about">About</span></p>
+      <p class="eyebrow" id="page-back" data-pages="highlights" hidden></p>
+      <p class="eyebrow" data-pages="about">About</p>
       <h1><span id="work-title" data-pages="highlights">Highlights</span><span data-pages="collections">Collections</span><span data-pages="about">{{AUTHOR}}</span></h1>
       <p class="page-sub" id="page-sub" data-pages="highlights collections"></p>
       <nav class="chips" id="collections" aria-label="Collections" hidden data-pages="highlights"></nav>

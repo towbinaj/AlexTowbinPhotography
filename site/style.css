@@ -137,7 +137,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   .hero-media figcaption { padding-top: 8px; }
   /* A narrow print's place may run past it, up to the page edge. */
   .hero-media .cap-p { max-width: calc(50cqw + 50%); width: max-content; overflow: hidden; text-overflow: ellipsis; }
-  .hero-text .eyebrow { margin-bottom: 8px; }
   .hero-name { font-size: clamp(56px, 12.5vw, 96px); }
   .hero-tag { max-width: 48ch; margin: 12px 0 20px; font-size: 15px; line-height: 24px; }
 }

@@ -553,16 +553,16 @@
       nav.textContent = "";
       nav.hidden = active === null;
       $("empty").hidden = photos.length > 0;
-      // An open collection belongs to Collections, in the menu and the label above its name.
+      // An open collection belongs to Collections, in the menu and the link above its name.
       for (const a of document.querySelectorAll("[data-nav]")) {
         if (a.dataset.nav === (active === null ? "highlights" : "collections")) a.setAttribute("aria-current", "page");
         else a.removeAttribute("aria-current");
       }
-      const eyebrow = $("page-eyebrow");
-      eyebrow.textContent = "Photography";
+      const up = $("page-back");
+      up.hidden = active === null; up.textContent = "";
       if (active === null) return;
       const back = document.createElement("a"); back.href = ROOT + "collections/"; back.textContent = "← All collections";
-      eyebrow.replaceChildren(back);
+      up.appendChild(back);
       const add = (label, slug, n) => {
         const b = document.createElement("button");
         b.type = "button"; b.setAttribute("aria-pressed", String(active === slug));

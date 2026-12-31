@@ -61,10 +61,6 @@
   let photos = [];      // what the gallery shows (all, or one collection)
   let allPhotos = [];  // every photo shown on the site (collections, highlights, share pages)
   let workPhotos = []; // the Highlights page (/highlights/): the ★ photos, in their order
-  // Home: staggered columns. Work: justified rows (every photo in a row the
-  // same height, widths from each photo's shape, never cropped).
-  let view = PAGE === "highlights" ? "rows" : "stream";
-
   // ---------------- images ----------------
   const srcset = (p) => p.src.map((s) => `${s.url} ${s.w}w`).join(", ");
   // Smallest rendition at least `cssWidth` CSS px wide on this screen.
@@ -177,9 +173,7 @@
     }
     return out;
   }
-  // The first highlight, then a random n - 1 of the rest. Used for the
-  // slideshow and for Home "Selected work" (each picks on its own).
-  const HOME_COUNT = 8;
+  // The first highlight, then a random n - 1 of the rest.
   function firstThenRandom(list, n) {
     const rest = list.slice(1);
     for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
@@ -194,10 +188,6 @@
       const s = document.createElement("div"); s.className = "slide";
       s.appendChild(makeImg(p, "(max-width: 860px) 100vw, 45vw", i === 0));
       s.addEventListener("click", () => {
-        if (!photos.includes(p)) {
-          if (PAGE === "home") { location.href = ROOT + "highlights/#photo-" + encodeURIComponent(p.id); return; }
-          groups.select(null);
-        }
         openPhoto(photos.indexOf(p), s.firstChild);
       });
       s.style.cursor = "zoom-in";
@@ -229,26 +219,17 @@
     }
   }
 
-  // ---------------- masonry ----------------
+  // ---------------- gallery (Highlights, and an open collection) ----------------
   const masonry = $("masonry");
   const tiles = [];
-  let cols = [];
-
-  function columnCount() {
-    const w = masonry.clientWidth;
-    // Home on phones: two columns of smaller prints, so more of the work fits
-    // on a screen before "View all".
-    return w >= 1050 ? 3 : w >= 600 || view === "stream" ? 2 : 1;
-  }
 
   // Justified rows: fill each row until it would be shorter than the target
   // height; the last row keeps the target height instead of stretching.
   function rowHeight(w) { return w >= 1400 ? 340 : w >= 1000 ? 290 : w >= 640 ? 230 : 190; }
-  function rowsLayout() {
+  function layout() {
     const W = masonry.clientWidth, H = rowHeight(W);
     const gap = parseFloat(getComputedStyle(masonry).columnGap) || 0;
     masonry.className = "masonry rows";
-    cols = [];
     const rows = [];
     let row = [], sum = 0, prevH = H;
     const close = (last) => {
@@ -293,27 +274,6 @@
       a.addEventListener("click", (e) => { e.preventDefault(); openPhoto(i, frame.firstChild); });
       if (reduceMotion) a.classList.add("in"); else io.observe(a);
       tiles.push(a);
-    });
-  }
-
-  function layout() {
-    if (view === "rows") return rowsLayout();
-    for (const t of tiles) t.style.flex = "";
-    const n = columnCount();
-    masonry.className = `masonry ${view}`;
-    cols = Array.from({ length: n }, () => { const c = document.createElement("div"); c.className = "col"; return c; });
-    masonry.replaceChildren(...cols);
-    const colWidth = masonry.clientWidth / n;
-    // Column heights in column widths, counting the second column's lower start
-    // (the stagger in style.css) so the wall ends evenly.
-    const heights = cols.map((c) => (parseFloat(getComputedStyle(c).marginTop) || 0) / colWidth);
-    tiles.forEach((t, i) => {
-      const p = photos[i];
-      let k = 0;
-      for (let j = 1; j < n; j++) if (heights[j] < heights[k] - 0.05) k = j;
-      heights[k] += p.h / p.w + (view === "stream" ? 0.08 : 0);
-      t.querySelector("img").sizes = `${Math.ceil(colWidth)}px`;
-      cols[k].appendChild(t);
     });
   }
 
@@ -711,30 +671,26 @@
     if (!allPhotos.length || (PAGE === "highlights" && !workPhotos.length && !collections.length)) {
       $("empty").hidden = false; $("hero-media").hidden = true; return;
     }
-    if (PAGE === "highlights") $("page-sub").textContent = countOf(workPhotos.length, "photograph");
     if (PAGE === "home") {
-      // Home: the intro, the slideshow, and 8 highlights (the first one, then
-      // a random 7; with none starred yet, the first few photos), with a link
-      // to the Highlights page.
+      // Home: the intro and the slideshow. A slide opens in the viewer, which
+      // steps through all the highlights.
+      if (!highlights.length) photos = allPhotos;
       hero(highlights);
-      photos = highlights.length ? firstThenRandom(highlights, HOME_COUNT) : allPhotos.slice(0, HOME_COUNT);
-      $("view-all").textContent = "View all highlights →";
-      $("view-all-2").textContent = highlights.length > photos.length ? `View all ${highlights.length} highlights →` : "View all highlights →";
+      return;
     }
+    $("page-sub").textContent = countOf(workPhotos.length, "photograph");
     buildTiles();
     lastW = masonry.clientWidth;
     layout();
-    if (PAGE === "highlights") {
-      groups.init(rawCollections);
-      const m = location.hash.match(/^#photo-(.+)$/);
-      if (m) {
-        // A photo that's only in a collection opens within that collection.
-        if (!photos.some((p) => p.id === m[1])) {
-          const c = collections.find((x) => x.items.some((p) => p.id === m[1]));
-          if (c) groups.select(c.slug, false);
-        }
-        openPhoto(photos.findIndex((p) => p.id === m[1]), null);
+    groups.init(rawCollections);
+    const m = location.hash.match(/^#photo-(.+)$/);
+    if (m) {
+      // A photo that's only in a collection opens within that collection.
+      if (!photos.some((p) => p.id === m[1])) {
+        const c = collections.find((x) => x.items.some((p) => p.id === m[1]));
+        if (c) groups.select(c.slug, false);
       }
+      openPhoto(photos.findIndex((p) => p.id === m[1]), null);
     }
   });
 })();

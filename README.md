@@ -241,10 +241,9 @@ them as hidden keywords. Highlights become the opening slideshow. New album phot
 ## The site
 Four pages, built from one template (`site/index.html`, `data-pages` on each
 section says where it appears):
-- **Home** (`/`): your name, tagline and the highlight slideshow, then 8
-  highlights ("Selected work"): your first ★ photo always first, then a
-  random 7 of the rest, different on each visit (the first few photos if
-  none are starred), and a link to all the highlights.
+- **Home** (`/`): just the opening screen: your name, tagline, the highlight
+  slideshow and a **View highlights** button. Clicking a slide opens it full
+  screen, and from there you can step through all the highlights.
 - **Highlights** (`/highlights/`; the old `/work/` address was retired):
   your ★ photos in their order, in even rows (see below). Old `/#photo-…` and `/#collection-…` links forward here.
 - **Collections** (`/collections/`): one cover per series (its first photo,
@@ -266,10 +265,6 @@ the photo's title and link filled in.
 - **Look:** the same top bar, tinted page tops, labels, pills and type as
   publications.alextowbin.com, always dark so the prints' white borders stand
   out, with an ochre accent.
-- **Home gallery:** staggered columns, like prints hung on a gallery wall,
-  with photos revealed as they come into view (two columns
-  on phones, three on wide screens). Each label shows the title (or month)
-  and the photo's place, if it has one.
 - **Highlights gallery:** justified rows: every photo in a row is the same height,
   widths follow each photo's shape (portrait, 4:3, 16:9, square), and each
   row spans the page. Nothing is cropped; the last row isn't stretched.

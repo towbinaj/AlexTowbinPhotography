@@ -71,6 +71,9 @@ supported as a fallback, which `download_album()` picks from the token shape.
   can't publish an empty site.
 
 ## Front end (`site/`)
+- **Home is one screen (2026-12-31):** "Selected work" (8 random highlights)
+  was removed, with its staggered-column layout, since it duplicated Highlights. Slides open
+  in the viewer on Home. Home-gallery notes below are history.
 - **Restyle to match publications.alextowbin.com (2026-12-31):** 60px top bar
   with the page links beside the name; `.page-head` (label, title, count,
   on a tinted band) opens Highlights, Collections and About; collection pills

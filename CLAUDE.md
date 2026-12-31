@@ -66,8 +66,9 @@ to Pages when R2 isn't configured. Photos are **never committed**.
   `/highlights/` (was `/work/`; page key `highlights`) is called **Highlights** and shows the starred photos in their
   order; the old *On Work page* checkmark (`on_work` / `off_work`, still in
   curation.json, ignored) was retired. Unstarred photos still appear in
-  their collection and on share pages. Home "Selected work" = the first
-  highlight, then a random 7 of the rest; the slideshow = the first
+  their collection and on share pages. Home is only the
+  opening screen (owner removed "Selected work", 2026-12-31: it repeated the
+  highlights under a second name); the slideshow = the first
   highlight, then a random 11 (`firstThenRandom()` in app.js).
 - **Locations are city / state-region / country only** (owner's rule). Never
   store or publish coordinates or anything finer; picks come from the
@@ -86,7 +87,7 @@ to Pages when R2 isn't configured. Photos are **never committed**.
 - Design: dark, editorial, modern. Not a template look. **Sister site of
   publications.alextowbin.com** (owner, 2026-12-31): keep the top bar, tinted
   page tops, labels, pills, type and footer in step with it; this site may be
-  more artistic (huge name, slideshow, staggered wall, ochre accent). Owner
+  more artistic (huge name, slideshow, ochre accent). Owner
   chose **always dark** (no light mode) and **slideshow-only motion** (plus
   photo reveals and the viewer's morph): no grain, parallax, pulsing or
   scrolling footer.

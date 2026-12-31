@@ -71,6 +71,10 @@ supported as a fallback, which `download_album()` picks from the token shape.
   can't publish an empty site.
 
 ## Front end (`site/`)
+- **Home polish (2026-12-31):** each slide is a figure (print + wall label +
+  "1 / 12"), sized by container units from `--r`; prints hold still (the slow zoom
+  is gone); the slideshow pauses on hover or keyboard focus; the "770
+  photographs" count was removed (it sat beside a button to 23 highlights).
 - **About (2026-12-31):** laid out like publications' About (label "About", name
   as title, large first paragraph, smaller rest) with one email link
   for prints (no button, owner). Owner chose to keep the No. 1 highlight there, not a portrait.

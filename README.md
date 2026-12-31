@@ -249,7 +249,7 @@ section says where it appears):
 - **Collections** (`/collections/`): one cover per series (its first photo,
   shown whole), grouped by year, newest first, each opening that series on the Highlights page. The menu link appears once
   a collection exists.
-- **About** (`/about/`): your name, your bio (`about` in `config.json`; the first
+- **About** (`/about/`): your bio (`about` in `config.json`; the first
   paragraph is set large) and **Prints &
   inquiries**, beside your first highlight shown whole as a framed print
   (with its title and place; it links to the photo in the gallery). With no

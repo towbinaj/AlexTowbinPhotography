@@ -186,7 +186,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .about-text, .prints { max-width: 660px; }
 .about-text { grid-area: text; display: grid; gap: 20px; }
 .about-text p, .prints p { margin: 0; font-size: 17px; line-height: 28px; color: var(--fg-2); }
-.about-text p:first-child { margin-bottom: 4px; font: 400 clamp(24px, 2.1vw, 32px)/1.3 var(--serif); color: var(--fg); }
+.about-text p:first-child { margin-bottom: 4px; font-size: 22px; line-height: 34px; color: var(--fg); }
 .prints { grid-area: prints; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
 .prints .label { margin: 0 0 12px; color: var(--accent); }
 .about-fig { grid-area: fig; justify-self: end; margin: 0; position: sticky; top: calc(var(--barh) + 32px); }
@@ -197,6 +197,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 @media (max-width: 900px) {
   .about { padding-top: 28px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "fig" "prints"; grid-template-rows: none; }
   .about-text p, .prints p { font-size: 16px; line-height: 26px; }
+  .about-text p:first-child { font-size: 20px; line-height: 30px; }
   .about-fig { position: static; justify-self: start; margin-top: 40px; }
   .about-print img { max-height: 90svh; }
 }

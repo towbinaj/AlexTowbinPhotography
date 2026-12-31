@@ -39,7 +39,7 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .mono, .eyebrow { font: 400 12px/16px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 /* Typeset line breaks: headings balanced, paragraphs never end on one lonely word. */
-h1, h2, .hero-tag, .ccard .cname { text-wrap: balance; }
+h1, h2, .hero-tag { text-wrap: balance; }
 p { text-wrap: pretty; }
 /* Keyboard focus: one quiet outline for every link and button (mouse clicks show none). */
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
@@ -172,21 +172,28 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .ph .meta > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .empty { color: var(--muted); padding: 80px 0; text-align: center; }
 
-/* Collections page: one cover per series, shown whole (never cropped). */
-.colls { padding: 32px var(--pad) 0; }
-.cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 40px var(--gap); }
-.ccard { display: flex; flex-direction: column; }
-.ccard .cframe { position: relative; display: block; aspect-ratio: 4 / 3; margin-bottom: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; transition: border-color .15s var(--ease); }
-.ccard:hover .cframe { border-color: var(--accent); }
-.ccard img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; display: block; }
-.ccard .cname { font: 400 32px/1.1 var(--serif); }
-.ccard .ccount { margin-top: 8px; color: var(--muted); }
-/* Phones: two covers per row, square frames so portrait and landscape covers sit evenly */
-@media (max-width: 560px) {
-  .cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
-  .ccard .cframe { aspect-ratio: 1 / 1; margin-bottom: 12px; }
-  .ccard .cname { font-size: 22px; }
-  .ccard .ccount { margin-top: 4px; font-size: 11px; letter-spacing: .04em; }
+/* Collections page: under a heading per year (as on publications), one cover per
+   series, hung straight on the wall and shown whole (never cropped). */
+.colls { padding: 40px var(--pad) 0; }
+.cyear + .cyear { margin-top: 72px; }
+.cyear h2 { display: flex; align-items: center; gap: 16px; margin: 0 0 24px; font: 400 32px/1 var(--serif); color: var(--accent); }
+.cyear h2::after { content: ""; flex: 1; height: 1px; background: var(--line-2); }
+/* Prints share a baseline, so the names line up across a row. */
+.cgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px 32px; align-items: end; }
+.ccard { display: block; }
+/* Prints fill the column; one taller than 3:4 gets narrower instead of towering over the row. */
+.ccard img { display: block; width: min(100%, calc(100% * var(--r) / .75)); height: auto; box-shadow: 0 8px 20px rgba(0, 0, 0, .35); }
+.ccard .cname { display: block; margin-top: 16px; font: 400 28px/32px var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .15s var(--ease); }
+.ccard:hover .cname { color: var(--accent); }
+.ccard .ccount { display: block; margin-top: 4px; color: var(--muted); }
+@media (max-width: 1000px) { .cgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; } }
+@media (max-width: 700px) {
+  .colls { padding-top: 28px; }
+  .cyear + .cyear { margin-top: 48px; }
+  .cyear h2 { margin-bottom: 16px; font-size: 28px; }
+  .cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
+  .ccard .cname { margin-top: 12px; font-size: 24px; line-height: 28px; }
+  .ccard .ccount { font-size: 11px; letter-spacing: .04em; }
 }
 
 /* About: the bio (a large opening paragraph, then smaller text, as on publications),
@@ -225,8 +232,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 body[data-page="home"] .footer { margin-top: 0; } /* follows the opening screen directly */
 
 /* Discourage saving: no drag, no iOS long-press menu, no selection */
-.ph, .hero-media, .lb-stage, .about-print { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.ph img, .hero-media img, .lb-stage img, .about-print img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
+.ph, .hero-media, .lb-stage, .about-print, .ccard { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.ph img, .hero-media img, .lb-stage img, .about-print img, .ccard img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
 .lb-stage img { pointer-events: auto; }
 
 /* Lightbox */

@@ -456,7 +456,7 @@
     else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) closePhoto(); // swipe down to close
   });
   // Discourage casual saving: no right-click menu or dragging on photos.
-  const guarded = (t) => t && t.closest && (t.tagName === "IMG" || t.closest(".ph, .hero-media, .lb-stage"));
+  const guarded = (t) => t && t.closest && (t.tagName === "IMG" || t.closest(".ph, .hero-media, .ccard, .lb-stage"));
   document.addEventListener("contextmenu", (e) => { if (guarded(e.target)) e.preventDefault(); });
   document.addEventListener("dragstart", (e) => { if (guarded(e.target)) e.preventDefault(); });
 
@@ -615,21 +615,40 @@
     rt = setTimeout(() => { if (masonry.clientWidth !== lastW) { lastW = masonry.clientWidth; layout(); } }, 150);
   });
 
-  // Collections page: one cover (the series' first photo, shown whole) per
-  // collection, linking to it on the Work page.
+  // Collections page: covers (each series' first photo, shown whole) under a
+  // heading per year, newest first; within a year, the owner's order. The year
+  // comes from the name ("Italy 2026"), else from when most of its photos were taken.
+  const YEAR = /\b(?:19|20)\d\d\b/;
+  function yearOf(c) {
+    const named = c.name.match(YEAR);
+    if (named) return named[0];
+    const n = new Map();
+    for (const p of c.items) { const y = String(p.taken || "").slice(0, 4); if (YEAR.test(y)) n.set(y, (n.get(y) || 0) + 1); }
+    return [...n].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0])).map(([y]) => y)[0] || "";
+  }
+  function coverCard(c, year) {
+    const p = c.items[0];
+    const a = document.createElement("a"); a.className = "ccard"; a.href = `${ROOT}highlights/#collection-${c.slug}`;
+    a.style.setProperty("--r", String(p.w / p.h));
+    const n = document.createElement("span"); n.className = "cname";
+    // Under its year's heading, "Italy 2026" is just "Italy".
+    n.textContent = (year && c.name.endsWith(" " + year) && c.name.slice(0, -5).trim()) || c.name;
+    const k = document.createElement("span"); k.className = "ccount mono"; k.textContent = countOf(c.items.length, "photograph");
+    a.setAttribute("aria-label", `${c.name}, ${k.textContent}`);
+    a.append(makeImg(p, "(max-width: 700px) 50vw, 25vw", false), n, k);
+    a.addEventListener("click", () => counter.event(`collection/${c.slug}`, c.name));
+    return a;
+  }
   function renderCollections(list) {
-    const grid = $("cgrid"); grid.textContent = "";
-    for (const c of list) {
-      const p = c.items[0];
-      const a = document.createElement("a"); a.className = "ccard"; a.href = `${ROOT}highlights/#collection-${c.slug}`;
-      const f = document.createElement("span"); f.className = "cframe";
-      f.appendChild(makeImg(p, "(max-width: 700px) 100vw, 33vw", false));
-      const n = document.createElement("span"); n.className = "cname"; n.textContent = c.name;
-      const k = document.createElement("span"); k.className = "ccount mono"; k.textContent = countOf(c.items.length, "photograph");
-      a.append(f, n, k);
-      a.addEventListener("click", () => counter.event(`collection/${c.slug}`, c.name));
-      grid.appendChild(a);
-    }
+    const years = new Map();
+    for (const c of list) { const y = yearOf(c); if (!years.has(y)) years.set(y, []); years.get(y).push(c); }
+    $("cyears").replaceChildren(...[...years].sort((a, b) => b[0].localeCompare(a[0])).map(([y, cs]) => {
+      const s = document.createElement("section"); s.className = "cyear";
+      const h = document.createElement("h2"); h.textContent = y || "More";
+      const g = document.createElement("div"); g.className = "cgrid"; g.append(...cs.map((c) => coverCard(c, y)));
+      s.append(h, g);
+      return s;
+    }));
     $("colls-empty").hidden = list.length > 0;
   }
 
@@ -674,7 +693,7 @@
     $("nav-collections").hidden = !collections.length;
     if (PAGE === "collections") {
       renderCollections(collections);
-      if (collections.length) $("page-sub").textContent = countOf(collections.length, "collection");
+      if (collections.length) $("page-sub").textContent = `${countOf(collections.reduce((n, c) => n + c.items.length, 0), "photograph")} in ${countOf(collections.length, "collection")}`;
       return;
     }
     if (PAGE === "about") { aboutPhoto(highlights[0] || allPhotos[0]); return; }

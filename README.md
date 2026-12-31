@@ -249,7 +249,8 @@ section says where it appears):
 - **Collections** (`/collections/`): one cover per series (its first photo,
   shown whole), each opening that series on the Highlights page. The menu link appears once
   a collection exists.
-- **About** (`/about/`): your bio (`about` in `config.json`) and **Prints &
+- **About** (`/about/`): your name, your bio (`about` in `config.json`; the first
+  paragraph is set large) and **Prints &
   inquiries**, beside your first highlight shown whole as a framed print
   (with its title and place; it links to the photo in the gallery). With no
   highlights it shows the first photo.
@@ -261,7 +262,8 @@ Cloudflare Email Routing forwards to your inbox). The About page links to it,
 and the full-screen viewer has an **Inquire** link that opens an email with
 the photo's title and link filled in.
 - **Opening screen:** your name in large serif type beside a slideshow of
-  your highlights (see *Opening slideshow*), each framed print shown whole (above the name on phones).
+  your highlights (see *Opening slideshow*), each framed print shown whole with its title, place
+  and date (above the name on phones). It pauses while you point at a print.
 - **Look:** the same top bar, tinted page tops, labels, pills and type as
   publications.alextowbin.com, always dark so the prints' white borders stand
   out, with an ochre accent.

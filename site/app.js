@@ -149,9 +149,8 @@
     printsEmail = validEmail(cfg.prints_email);
     if (printsEmail) {
       const t = $("prints-text"); t.textContent = "";
-      const m = document.createElement("a"); m.href = "mailto:" + printsEmail; m.textContent = printsEmail;
-      t.append("Interested in a print, or in licensing a photograph? Email ", m,
-        ", with the photo's title or link (the Inquire button under each photo fills that in).");
+      const m = document.createElement("a"); m.href = `mailto:${printsEmail}?subject=${encodeURIComponent("Print inquiry")}`; m.textContent = printsEmail;
+      t.append("For a print, or to license a photograph, email ", m, " with the photo’s title or link.");
       $("prints").hidden = false;
       $("lb-inquire").hidden = false;
     }
@@ -181,17 +180,27 @@
   }
   function hero(highlights) {
     const media = $("hero-media");
-    $("hero-count").textContent = countOf(allPhotos.length, "photograph");
     const rest = allPhotos.slice(3).sort(() => Math.random() - 0.5);
     const picks = highlights.length ? firstThenRandom(highlights, MAX_SLIDES) : allPhotos.slice(0, 3).concat(rest).slice(0, 6);
     const slides = picks.map((p, i) => {
-      const s = document.createElement("div"); s.className = "slide";
-      s.appendChild(makeImg(p, "(max-width: 860px) 100vw, 45vw", i === 0));
-      s.addEventListener("click", () => {
-        openPhoto(photos.indexOf(p), s.firstChild);
-      });
-      s.style.cursor = "zoom-in";
-      media.insertBefore(s, $("hero-index"));
+      // Each slide is a framed print with its wall label, one unit, sized in
+      // style.css from the photo's shape (--r) so the label lines up with the print.
+      const s = document.createElement("div"); s.className = "slide"; s.inert = i > 0;
+      const fig = document.createElement("figure"); fig.style.setProperty("--r", String(p.w / p.h));
+      const a = document.createElement("a");
+      a.href = `${ROOT}highlights/#photo-${encodeURIComponent(p.id)}`;
+      a.setAttribute("aria-label", `Open: ${altText(p)}`);
+      const img = makeImg(p, "(max-width: 860px) 100vw, 45vw", i === 0);
+      a.appendChild(img);
+      a.addEventListener("click", (e) => { e.preventDefault(); openPhoto(photos.indexOf(p), img); });
+      const cap = document.createElement("figcaption"); cap.className = "label-wall";
+      fullLabel(cap, p);
+      if (picks.length > 1) {
+        const n = document.createElement("span"); n.className = "hero-index"; n.setAttribute("aria-hidden", "true");
+        n.textContent = `${i + 1} / ${picks.length}`;
+        cap.appendChild(n);
+      }
+      fig.append(a, cap); s.appendChild(fig); media.appendChild(s);
       return s;
     });
     let cur = 0;
@@ -202,19 +211,20 @@
     const ready = (i) => img(i).complete && img(i).naturalWidth > 0;
     const show = (i) => {
       slides.forEach((s) => s.classList.remove("was"));
-      slides[cur].classList.replace("on", "was");
+      slides[cur].classList.replace("on", "was"); slides[cur].inert = true;
       cur = i;
-      slides[cur].classList.add("on");
-      $("hero-index").textContent = `${pad2(cur + 1)} — ${pad2(slides.length)}`;
+      slides[cur].classList.add("on"); slides[cur].inert = false;
       warm((cur + 1) % slides.length);
     };
     slides[0].classList.add("on");
-    $("hero-index").textContent = `01 — ${pad2(slides.length)}`;
     warm(1 % slides.length);
+    // Hold the print while someone points at it or has reached it by keyboard.
+    const canHover = matchMedia("(hover: hover)").matches;
+    const held = () => (canHover && slides[cur].firstChild.matches(":hover")) || !!slides[cur].querySelector(":focus-visible");
     if (slides.length > 1 && !reduceMotion) {
       setInterval(() => {
         const next = (cur + 1) % slides.length;
-        if (!document.hidden && $("lightbox").hidden && ready(next)) show(next);
+        if (!document.hidden && $("lightbox").hidden && !held() && ready(next)) show(next);
       }, 5200);
     }
   }

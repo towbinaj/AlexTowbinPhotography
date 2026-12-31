@@ -20,7 +20,6 @@
   --sans: "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --ease: cubic-bezier(.22, 1, .36, 1);
-  --print-shadow: drop-shadow(0 24px 48px rgba(0, 0, 0, .5));
   color-scheme: dark;
 }
 @media (max-width: 880px) { :root { --barh: 54px; --edge: 16px; --gap: 12px; } }
@@ -98,40 +97,49 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .cap-t { font: 400 14px/20px var(--sans); }
 .cap-p { font: 400 12px/16px var(--mono); letter-spacing: .04em; color: var(--muted); }
 
-/* Hero */
+/* Hero: the name beside one framed print, centered on each other */
 .hero {
   min-height: calc(100vh - var(--barh)); min-height: calc(100svh - var(--barh));
   display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px;
   padding: 40px var(--pad); background: var(--cover);
 }
-.hero-text { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
-.hero-name { margin: 0; font: 400 clamp(64px, 12.5vw, 220px)/.86 var(--serif); letter-spacing: -.03em; }
+.hero-text { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-width: 0; }
+/* The height limit keeps the button on screen on short laptops. */
+.hero-name { margin: 0; font: 400 clamp(64px, min(12.5vw, 23vh), 220px)/.86 var(--serif); letter-spacing: -.03em; }
 .hero-name .w { display: block; overflow: hidden; padding-bottom: .06em; }
 .hero-name .w > span { display: inline-block; transform: translateY(105%); animation: rise .9s var(--ease) forwards; }
 .hero-name .w:nth-child(2) > span { animation-delay: .06s; font-style: italic; padding-left: .5em; }
 @keyframes rise { to { transform: none; } }
-.hero-tag { max-width: 36ch; margin: 28px 0 0; color: var(--fg-2); font-size: 18px; line-height: 28px; opacity: 0; animation: fade .5s .3s var(--ease) forwards; }
+.hero-tag { max-width: 36ch; margin: 28px 0 32px; color: var(--fg-2); font-size: 18px; line-height: 28px; opacity: 0; animation: fade .5s .3s var(--ease) forwards; }
 @keyframes fade { to { opacity: 1; } }
-.hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.hero-media { position: relative; overflow: hidden; min-height: 60vh; }
-.hero-media .slide { position: absolute; inset: 0 0 32px; /* room for the counter, so it never sits on a print */ clip-path: inset(100% 0 0 0); transition: clip-path 1.4s var(--ease); }
-.hero-media .slide.on { clip-path: inset(0 0 0 0); z-index: 1; }
+
+/* A size container, so each print can be as large as fits, whatever its shape. */
+.hero-media { --label: 56px; position: relative; container-type: size; min-height: 320px; }
+.hero-media .slide { --out: calc(100% + 24px); position: absolute; inset: 0; display: grid; align-items: center; justify-items: end; clip-path: inset(var(--out) -24px -24px); transition: clip-path 1.4s var(--ease); }
+.hero-media .slide.on { clip-path: inset(-24px); z-index: 1; }
 /* The outgoing print wipes away in step with the incoming one (its bottom edge
    follows the new one's top edge), so a print with a different shape never
-   leaves the previous one showing around it. */
-.hero-media .slide.was { clip-path: inset(0 0 100% 0); z-index: 0; }
-/* Photos are framed prints: show each one whole, floating, never cropped. */
-.hero-media img { width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; transform: scale(.96); transition: transform 7s linear; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .4)); } /* small enough not to be cut off by the frame */
-.hero-media .slide.on img { transform: scale(1); }
-.hero-index { position: absolute; z-index: 2; right: 0; bottom: 0; color: var(--muted); }
+   leaves the previous one showing around it. The 24px leaves room for the shadow. */
+.hero-media .slide.was { clip-path: inset(-24px -24px var(--out)); z-index: 0; }
+/* Photos are framed prints: show each one whole and still, never cropped. */
+.hero-media figure { margin: 0; width: min(100cqw, calc((100cqh - var(--label)) * var(--r))); }
+.hero-media a { display: block; cursor: zoom-in; }
+.hero-media img { display: block; width: 100%; height: auto; box-shadow: 0 8px 20px rgba(0, 0, 0, .35); }
+.hero-media figcaption { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; height: var(--label); padding-top: 12px; align-content: start; white-space: nowrap; }
+.hero-media .cap-t { color: var(--fg); overflow: hidden; text-overflow: ellipsis; }
+.hero-media .cap-p { grid-area: 2 / 1 / 3 / 3; }
+.hero-index { grid-area: 1 / 2; font: 400 12px/20px var(--mono); color: var(--muted); }
 
 @media (max-width: 860px) {
-  .hero { grid-template-columns: 1fr; grid-template-rows: auto auto; padding-block: 20px 24px; gap: 28px; }
-  .hero-media { order: -1; height: 40svh; min-height: 0; }
-  .hero-index { display: none; }
-  .hero-media .slide { inset: 0; }
-  .hero-tag { margin-top: 20px; font-size: 16px; line-height: 24px; }
-  .hero-foot { margin-top: 24px; padding-top: 16px; }
+  .hero { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 1fr) auto; padding-block: 16px 20px; gap: 16px; }
+  .hero-media { --label: 48px; order: -1; min-height: 0; }
+  .hero-media .slide { justify-items: center; }
+  .hero-media figcaption { padding-top: 8px; }
+  /* A narrow print's place may run past it, up to the page edge. */
+  .hero-media .cap-p { max-width: calc(50cqw + 50%); width: max-content; overflow: hidden; text-overflow: ellipsis; }
+  .hero-text .eyebrow { margin-bottom: 8px; }
+  .hero-name { font-size: clamp(56px, 12.5vw, 96px); }
+  .hero-tag { max-width: 48ch; margin: 12px 0 20px; font-size: 15px; line-height: 24px; }
 }
 
 /* Galleries */
@@ -181,21 +189,26 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   .ccard .ccount { margin-top: 4px; font-size: 11px; letter-spacing: .04em; }
 }
 
-/* About: the bio, with the first highlight beside it (a framed print shown whole, never cropped). */
-.about { padding: 48px var(--pad) 0; display: grid; grid-template-columns: minmax(0, 60ch) minmax(0, 1fr); grid-template-areas: "text fig" "prints fig"; grid-template-rows: auto 1fr; column-gap: 80px; align-items: start; }
+/* About: the bio (a large opening paragraph, then smaller text, as on publications),
+   with the first highlight hung on the page's right edge, shown whole, never cropped. */
+.about { padding: 48px var(--pad) 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); grid-template-areas: "text fig" "prints fig"; grid-template-rows: auto 1fr; column-gap: clamp(40px, 5.6vw, 80px); align-items: start; }
+.about-text, .prints { max-width: 660px; }
 .about-text { grid-area: text; display: grid; gap: 20px; }
-.about-text p, .prints p { margin: 0; font: 400 clamp(21px, 1.9vw, 28px)/1.36 var(--serif); }
+.about-text p, .prints p { margin: 0; font-size: 17px; line-height: 28px; color: var(--fg-2); }
+.about-text p:first-child { margin-bottom: 4px; font-size: 22px; line-height: 34px; color: var(--fg); }
 .prints { grid-area: prints; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
 .prints .label { margin: 0 0 12px; color: var(--accent); }
-.about-fig { grid-area: fig; margin: 0; position: sticky; top: calc(var(--barh) + 32px); display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.about-print { display: block; max-width: 100%; }
-.about-print img { display: block; max-width: 100%; max-height: min(64vh, 720px); width: auto; height: auto; object-fit: contain; filter: var(--print-shadow); opacity: 0; transition: opacity .5s var(--ease); }
+.about-fig { grid-area: fig; justify-self: end; margin: 0; position: sticky; top: calc(var(--barh) + 32px); }
+.about-print { display: block; }
+.about-print img { display: block; max-width: 100%; max-height: min(72vh, 760px); width: auto; height: auto; object-fit: contain; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); opacity: 0; transition: opacity .5s var(--ease); }
 .about-print img.loaded { opacity: 1; }
-.about-fig figcaption { display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.about-fig figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; }
 @media (max-width: 900px) {
   .about { padding-top: 28px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "fig" "prints"; grid-template-rows: none; }
-  .about-fig { position: static; margin-top: 40px; }
-  .about-print img { max-height: 70svh; }
+  .about-text p, .prints p { font-size: 16px; line-height: 26px; }
+  .about-text p:first-child { font-size: 20px; line-height: 30px; }
+  .about-fig { position: static; justify-self: start; margin-top: 40px; }
+  .about-print img { max-height: 90svh; }
 }
 
 /* Footer: copyright on every page, then the small links */
@@ -206,7 +219,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .footer-meta .to-top { margin-left: auto; }
 .footer-meta a { transition: color .15s var(--ease); }
 .footer-meta a:hover { color: var(--fg); }
-.prints a, .rights-contact a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .2em; }
+.prints p a, .rights-contact a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .2em; }
 @media (max-width: 700px) { .footer { margin-top: 64px; } .footer-meta .to-top { margin-left: 0; } }
 
 body[data-page="home"] .footer { margin-top: 0; } /* follows the opening screen directly */

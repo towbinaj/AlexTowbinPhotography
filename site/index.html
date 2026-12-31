@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{{TITLE}}</title>
   <meta name="description" content="{{DESCRIPTION}}">
-  <meta name="theme-color" content="#0b0b0a">
+  <meta name="theme-color" content="#121211">
   <meta name="author" content="{{AUTHOR}}">
   <meta name="copyright" content="{{COPYRIGHT}}">
   <meta name="rights" content="{{COPYRIGHT}}">
@@ -34,26 +34,27 @@
 <!-- One template, four pages (built by scripts/build.py): home, highlights,
      collections, about. data-pages on each section says where it appears. -->
 <body data-page="{{PAGE}}" data-root="{{ROOT}}">
-  <div class="grain" aria-hidden="true"></div>
+  <a class="skip" href="#top">Skip to content</a>
 
+  <!-- Same top bar as publications.alextowbin.com: name, then the pages, tools on the right. -->
   <header class="bar">
     <a class="bar-name" href="{{ROOT}}" id="bar-name"></a>
-    <nav class="bar-nav">
+    <nav class="bar-nav" aria-label="Pages">
       <a href="{{ROOT}}highlights/" data-nav="highlights">Highlights</a>
       <a href="{{ROOT}}collections/" data-nav="collections" id="nav-collections" hidden>Collections</a>
       <a href="{{ROOT}}about/" data-nav="about" id="nav-about">About</a>
-      <a id="nav-insta" href="#" target="_blank" rel="noopener" hidden>Instagram <span class="arr">↗</span></a>
     </nav>
+    <a class="bar-out" id="nav-insta" href="#" target="_blank" rel="noopener" hidden>Instagram <span class="arr">↗</span></a>
   </header>
 
   <main id="top">
     <section class="hero" aria-label="Introduction" data-pages="home">
       <div class="hero-text">
-        <p class="eyebrow mono"><span class="dot"></span><span id="hero-eyebrow">Photography</span></p>
+        <p class="eyebrow">Photography</p>
         <h1 class="hero-name" id="hero-name"></h1>
         <p class="hero-tag" id="hero-tag"></p>
         <div class="hero-foot mono">
-          <a href="#work" class="scroll-cue"><span class="line"></span>Scroll to view the work</a>
+          <a href="#work" class="scroll-cue">Scroll to view the work</a>
           <span id="hero-count"></span>
         </div>
       </div>
@@ -62,54 +63,54 @@
       </div>
     </section>
 
+    <!-- Page top on the other three pages: label, title, count (as on publications). -->
+    <section class="page-head" id="page-head" aria-label="Page" data-pages="highlights collections about">
+      <p class="eyebrow" id="page-eyebrow">Photography</p>
+      <h1><span id="work-title" data-pages="highlights">Highlights</span><span data-pages="collections">Collections</span><span data-pages="about">About</span></h1>
+      <p class="page-sub" id="page-sub" data-pages="highlights collections"></p>
+      <nav class="chips" id="collections" aria-label="Collections" hidden data-pages="highlights"></nav>
+    </section>
+
     <section class="work" id="work" aria-label="Photographs" data-pages="home highlights">
-      <div class="work-head">
-        <h2 class="section-title" id="work-title">Selected <em>work</em></h2>
-        <a class="view-all mono" id="view-all" href="{{ROOT}}highlights/" data-pages="home">View all highlights →</a>
-        <nav class="collections mono" id="collections" aria-label="Collections" hidden data-pages="highlights"></nav>
+      <div class="work-head" data-pages="home">
+        <h2 class="section-title">Selected <em>work</em></h2>
+        <a class="view-all" id="view-all" href="{{ROOT}}highlights/">View all highlights →</a>
       </div>
       <div class="masonry" id="masonry"></div>
       <p class="empty mono" id="empty" hidden>New photographs coming soon.</p>
-      <p class="more-link" data-pages="home"><a class="mono" id="view-all-2" href="{{ROOT}}highlights/">View all highlights →</a></p>
+      <p class="more-link" data-pages="home"><a class="btn" id="view-all-2" href="{{ROOT}}highlights/">View all highlights →</a></p>
     </section>
 
     <section class="colls" id="colls" aria-label="Collections" data-pages="collections">
-      <h2 class="section-title">Collections</h2>
       <div class="cgrid" id="cgrid"></div>
       <p class="empty mono" id="colls-empty" hidden>Collections are coming soon. <a href="{{ROOT}}highlights/">See the highlights →</a></p>
     </section>
 
-    <section class="about" id="about" data-pages="about">
-      <h2 class="section-title">About</h2>
+    <section class="about" id="about" aria-label="About" data-pages="about">
       <div class="about-text" id="about-text"></div>
       <!-- The first highlight, shown whole beside the bio (filled by app.js). -->
       <figure class="about-fig" id="about-fig" hidden>
         <a class="about-print" id="about-print" href="{{ROOT}}highlights/"></a>
-        <figcaption class="mono" id="about-cap"></figcaption>
+        <figcaption class="label-wall" id="about-cap"></figcaption>
       </figure>
       <div class="prints" id="prints" hidden>
-        <h3 class="mono label">Prints &amp; inquiries</h3>
+        <h2 class="mono label">Prints &amp; inquiries</h2>
         <p id="prints-text"></p>
       </div>
     </section>
 
-    <section class="rights" id="rights" aria-label="Copyright">
-      <p class="mono label">Copyright</p>
-      <div>
-        <p class="rights-notice" id="rights-notice"></p>
-        <p class="rights-terms" id="rights-terms"></p>
-        <p class="rights-contact" id="rights-contact" hidden></p>
-      </div>
-    </section>
   </main>
 
   <footer class="footer">
-    <a class="marquee" id="marquee" href="#" target="_blank" rel="noopener" aria-label="Instagram">
-      <div class="marquee-track" id="marquee-track"></div>
-    </a>
+    <section class="rights" id="rights" aria-label="Copyright">
+      <p class="rights-notice" id="rights-notice"></p>
+      <p class="rights-terms" id="rights-terms"></p>
+      <p class="rights-contact" id="rights-contact" hidden></p>
+    </section>
     <div class="footer-meta mono">
+      <a id="foot-insta" href="#" target="_blank" rel="noopener" hidden></a>
       <span id="footer-updated"></span>
-      <a href="#top">Back to top ↑</a>
+      <a class="to-top" href="#top">Back to top ↑</a>
     </div>
   </footer>
 
@@ -117,10 +118,10 @@
     <div class="lb-stage" id="lb-stage">
       <img id="lb-img" alt="">
     </div>
-    <div class="lb-info mono" id="lb-info" hidden><span id="lb-info-text"></span><a class="lb-coll" id="lb-coll-m" href="#" hidden></a></div>
+    <div class="lb-info" id="lb-info" hidden><span class="label-wall" id="lb-info-text"></span><a class="lb-coll" id="lb-coll-m" href="#" hidden></a></div>
     <div class="lb-bar mono">
       <span class="lb-count"><span id="lb-count"></span><span class="lb-credit" id="lb-credit"></span></span>
-      <span class="lb-mid"><span class="lb-caption" id="lb-caption"></span><a class="lb-coll" id="lb-coll" href="#" hidden></a></span>
+      <span class="lb-mid"><span class="lb-caption label-wall" id="lb-caption"></span><a class="lb-coll" id="lb-coll" href="#" hidden></a></span>
       <span class="lb-actions">
         <a id="lb-inquire" class="lb-link" href="#" hidden>Inquire</a>
         <button type="button" id="lb-share">Share</button>

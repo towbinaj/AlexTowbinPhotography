@@ -264,8 +264,11 @@ and the full-screen viewer has an **Inquire** link that opens an email with
 the photo's title and link filled in.
 - **Opening screen:** your name in large serif type beside a slideshow of
   your highlights (see *Opening slideshow*), each framed print shown whole (above the name on phones).
-- **Home gallery:** staggered columns that drift at slightly different speeds
-  as you scroll, with photos revealed as they come into view (two columns
+- **Look:** the same top bar, tinted page tops, labels, pills and type as
+  publications.alextowbin.com, always dark so the prints' white borders stand
+  out, with an ochre accent.
+- **Home gallery:** staggered columns, like prints hung on a gallery wall,
+  with photos revealed as they come into view (two columns
   on phones, three on wide screens). Each label shows the title (or month)
   and the photo's place, if it has one.
 - **Highlights gallery:** justified rows: every photo in a row is the same height,
@@ -275,13 +278,13 @@ the photo's title and link filled in.
   11 others picked at random from all your highlights, different on each
   visit (★ filter → Order in the app sets No. 1). With none marked, it shows the newest few photos and
   a random mix of the rest. One highlight shows as a single still image.
-- **Collections:** once you make a collection in the app, links appear above
-  the gallery: *Highlights* plus each collection with its count. Choosing one shows
+- **Collections:** once you make a collection in the app, pills appear in the
+  page top: *Highlights* plus each collection with its count. Choosing one shows
   just that series, in its own order, with its name as the heading. Each has
   its own link (`…/highlights/#collection-florence-at-night`) to share. With no
   collections, nothing extra shows.
-- **Captions:** the full-screen viewer shows *title — place — date*
-  ("Negotiating Escape — Florence, Italy — Mar 2026") and, for a photo in a
+- **Captions:** the full-screen viewer shows a wall label: the title, then *place · date* in small type
+  ("Negotiating Escape", "Florence, Italy · Mar 2026") and, for a photo in a
   collection, "Part of *Florence at Night* · 3 of 12" linking to that
   collection (just the name when you're already viewing it), place at
   city/state/country level as plain text. Search engines also get the place
@@ -302,8 +305,7 @@ the photo's title and link filled in.
 - **Full-screen viewer:** the photo grows smoothly from its spot in the
   gallery (View Transitions). Use arrow keys or swipe to move between photos,
   swipe down to close. Each photo has its own shareable link (`#photo-…`).
-- **Loading and polish:** a blurred preview shows instantly while each image
-  loads, plus subtle film grain.
+- **Loading and polish:** a blurred preview shows instantly while each image loads.
 - **Page changes:** moving between Home, Highlights, Collections and About
   cross-fades with the header staying put (Safari 18.2+, Chrome; other
   browsers switch pages as before).

@@ -71,6 +71,13 @@ supported as a fallback, which `download_album()` picks from the token shape.
   can't publish an empty site.
 
 ## Front end (`site/`)
+- **Restyle to match publications.alextowbin.com (2026-12-31):** 60px top bar
+  with the page links beside the name; `.page-head` (label, title, count,
+  collection pills on a tinted band) opens Highlights, Collections and About;
+  one wall label everywhere (`wallLabel()` in app.js: title, then place ·
+  date); quiet text footer. Removed: film grain, column parallax, pulsing dot,
+  the Instagram marquee, the 01/02 tile numbers. Notes below that mention
+  those are history.
 - **Hero:** large serif name (Instrument Serif) beside a slideshow of framed
   prints (`object-fit: contain`). On phones the print sits above the name.
 - **Home gallery (stream):** a masonry layout with per-column parallax drift

@@ -146,7 +146,20 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .btn { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); color: var(--fg); font: 500 14px/1 var(--sans); transition: border-color .15s var(--ease), transform .15s var(--ease); }
 .btn:hover { border-color: var(--accent); }
 .btn:active { transform: scale(.98); }
-/* Highlights: justified rows (widths set by JS from each photo's shape) */
+/* Highlights: hung like the Collections covers, with title and place */
+.masonry.wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px 32px; align-items: start; }
+.masonry.wall .frame { width: calc(100% * var(--share, 1)); box-shadow: 0 8px 20px rgba(0, 0, 0, .35); }
+.masonry.wall .ph.in .frame { clip-path: inset(-32px); } /* room for the shadow */
+.masonry.wall .meta > span { white-space: normal; } /* long titles wrap, never cut off */
+.masonry.wall .cap-t { color: var(--fg); font-size: 16px; line-height: 24px; }
+@media (max-width: 1000px) { .masonry.wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; } }
+@media (max-width: 700px) {
+  .masonry.wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+  .masonry.wall .meta { padding-top: 8px; }
+  .masonry.wall .cap-t { font-size: 14px; line-height: 20px; }
+  .masonry.wall .cap-p { font-size: 11px; letter-spacing: 0; }
+}
+/* An open collection: justified rows (widths set by JS from each photo's shape) */
 .masonry.rows { display: flex; flex-direction: column; column-gap: 16px; row-gap: 28px; }
 .masonry.rows .row { display: flex; gap: 16px; align-items: flex-start; }
 .masonry.rows .ph { min-width: 0; }

@@ -233,10 +233,29 @@
   const masonry = $("masonry");
   const tiles = [];
 
+  // The highlights hang like the Collections covers: equal columns (set in
+  // style.css), one height per row. Up to square: a landscape photo is shorter
+  // instead of shrinking its neighbors.
+  function hang() {
+    masonry.className = "masonry wall";
+    masonry.replaceChildren(...tiles);
+    const cols = getComputedStyle(masonry).gridTemplateColumns.split(" ");
+    const r = photos.map((p) => p.w / p.h);
+    tiles.forEach((t, i) => {
+      const from = i - i % cols.length, rmax = Math.min(1, Math.max(...r.slice(from, from + cols.length)));
+      const share = Math.min(1, r[i] / rmax);
+      t.style.flex = "";
+      t.style.setProperty("--share", String(share));
+      t.querySelector("img").sizes = `${Math.ceil(parseFloat(cols[0]) * share)}px`;
+    });
+  }
+
+  // An open collection (up to hundreds of photos) is denser.
   // Justified rows: fill each row until it would be shorter than the target
   // height; the last row keeps the target height instead of stretching.
   function rowHeight(w) { return w >= 1400 ? 340 : w >= 1000 ? 290 : w >= 640 ? 230 : 190; }
   function layout() {
+    if (photos === workPhotos) return hang();
     const W = masonry.clientWidth, H = rowHeight(W);
     const gap = parseFloat(getComputedStyle(masonry).columnGap) || 0;
     masonry.className = "masonry rows";

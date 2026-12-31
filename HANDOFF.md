@@ -71,6 +71,9 @@ supported as a fallback, which `download_album()` picks from the token shape.
   can't publish an empty site.
 
 ## Front end (`site/`)
+- **Highlights four across (owner chose, 2026-12-31):** `hang()` in app.js, same
+  size as the Collections covers; an open collection keeps the denser justified
+  rows (`layout()`), since one can hold hundreds of photos.
 - **No "Photography" label (owner, 2026-12-31):** removed from Home, Highlights
   and Collections; an open collection still shows "← All collections" there.
 - **Collections grouped by year (owner chose, 2026-12-31):** year headings like

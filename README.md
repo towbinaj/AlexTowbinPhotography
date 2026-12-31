@@ -245,7 +245,7 @@ section says where it appears):
   slideshow and a **View highlights** button. Clicking a slide opens it full
   screen, and from there you can step through all the highlights.
 - **Highlights** (`/highlights/`; the old `/work/` address was retired):
-  your ★ photos in their order, in even rows (see below). Old `/#photo-…` and `/#collection-…` links forward here.
+  your ★ photos in their order, four across (see below). Old `/#photo-…` and `/#collection-…` links forward here.
 - **Collections** (`/collections/`): one cover per series (its first photo,
   shown whole), grouped by year, newest first, each opening that series on the Highlights page. The menu link appears once
   a collection exists.
@@ -267,7 +267,9 @@ the photo's title and link filled in.
 - **Look:** the same top bar, tinted page tops, labels, pills and type as
   publications.alextowbin.com, always dark so the prints' white borders stand
   out, with an ochre accent.
-- **Highlights gallery:** justified rows: every photo in a row is the same height,
+- **Highlights gallery:** four photos across (three on tablets, two on phones),
+  the same size as the Collections covers, each with its title and place.
+- **An open collection:** justified rows: every photo in a row is the same height,
   widths follow each photo's shape (portrait, 4:3, 16:9, square), and each
   row spans the page. Nothing is cropped; the last row isn't stretched.
 - **Opening slideshow:** 12 of your ★ photos: your No. 1 always first, then

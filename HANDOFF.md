@@ -71,6 +71,12 @@ supported as a fallback, which `download_album()` picks from the token shape.
   can't publish an empty site.
 
 ## Front end (`site/`)
+- **No "Photography" label (owner, 2026-12-31):** removed from Home, Highlights
+  and Collections; an open collection still shows "← All collections" there.
+- **Collections grouped by year (owner chose, 2026-12-31):** year headings like
+  publications'; `yearOf()` in app.js reads the name, else the photos' dates; the
+  heading's year is dropped from the cover's name. Covers hang without boxes, all the same
+  height within a year (owner's request).
 - **Home polish (2026-12-31):** each slide is a figure (print + wall label +
   "1 / 12"), sized by container units from `--r`; prints hold still (the slow zoom
   is gone); the slideshow pauses on hover or keyboard focus; the "770

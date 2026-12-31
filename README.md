@@ -247,7 +247,7 @@ section says where it appears):
 - **Highlights** (`/highlights/`; the old `/work/` address was retired):
   your ★ photos in their order, in even rows (see below). Old `/#photo-…` and `/#collection-…` links forward here.
 - **Collections** (`/collections/`): one cover per series (its first photo,
-  shown whole), each opening that series on the Highlights page. The menu link appears once
+  shown whole), grouped by year, newest first, each opening that series on the Highlights page. The menu link appears once
   a collection exists.
 - **About** (`/about/`): your name, your bio (`about` in `config.json`; the first
   paragraph is set large) and **Prints &
@@ -275,7 +275,8 @@ the photo's title and link filled in.
   visit (★ filter → Order in the app sets No. 1). With none marked, it shows the newest few photos and
   a random mix of the rest. One highlight shows as a single still image.
 - **Collections:** once you make a collection in the app, it gets a cover on
-  the Collections page. Opening it shows just that series, in its own order,
+  the Collections page, under its year (read from the name, like "Italy 2026",
+  else from when most of its photos were taken). Opening it shows just that series, in its own order,
   with its name as the heading and pills to switch to another collection.
   The Highlights page shows only highlights, with no pills. Each has
   its own link (`…/highlights/#collection-florence-at-night`) to share. With no

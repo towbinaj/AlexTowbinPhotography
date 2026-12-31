@@ -66,6 +66,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 
 /* The label above every title */
 .eyebrow { margin: 0 0 16px; color: var(--accent); }
+.eyebrow a:hover { text-decoration: underline; text-underline-offset: .3em; }
 
 /* Page tops: one flat tint across the page, as on publications */
 .page-head { padding: 40px var(--pad) 32px; background: var(--cover); }

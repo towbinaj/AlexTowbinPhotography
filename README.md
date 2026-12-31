@@ -246,8 +246,7 @@ section says where it appears):
   random 7 of the rest, different on each visit (the first few photos if
   none are starred), and a link to all the highlights.
 - **Highlights** (`/highlights/`; the old `/work/` address was retired):
-  your ★ photos in their order, in even rows (see below), and the
-  collection links. Old `/#photo-…` and `/#collection-…` links forward here.
+  your ★ photos in their order, in even rows (see below). Old `/#photo-…` and `/#collection-…` links forward here.
 - **Collections** (`/collections/`): one cover per series (its first photo,
   shown whole), each opening that series on the Highlights page. The menu link appears once
   a collection exists.
@@ -278,9 +277,10 @@ the photo's title and link filled in.
   11 others picked at random from all your highlights, different on each
   visit (★ filter → Order in the app sets No. 1). With none marked, it shows the newest few photos and
   a random mix of the rest. One highlight shows as a single still image.
-- **Collections:** once you make a collection in the app, pills appear in the
-  page top: *Highlights* plus each collection with its count. Choosing one shows
-  just that series, in its own order, with its name as the heading. Each has
+- **Collections:** once you make a collection in the app, it gets a cover on
+  the Collections page. Opening it shows just that series, in its own order,
+  with its name as the heading and pills to switch to another collection.
+  The Highlights page shows only highlights, with no pills. Each has
   its own link (`…/highlights/#collection-florence-at-night`) to share. With no
   collections, nothing extra shows.
 - **Captions:** the full-screen viewer shows a wall label: the title, then *place · date* in small type

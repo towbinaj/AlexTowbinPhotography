@@ -550,9 +550,9 @@
 
   // ---------------- collections ----------------
   // Named series from the data repo (set in the editor app). When there are
-  // any, a row of pills in the page top switches between Highlights and each
-  // collection (shown in its own order); #collection-<name> links to one.
-  // Hidden while there are none. The data is untrusted: names cleaned like
+  // any, #collection-<name> on the Highlights address shows one, in its own
+  // order, with a row of pills to switch between collections. Highlights
+  // itself has no pills (owner, 2026-12-31): they lead away from it. The data is untrusted: names cleaned like
   // titles, only known photo ids, a photo in one collection at most.
   const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const groups = (() => {
@@ -581,8 +581,18 @@
     }
     function render() {
       nav.textContent = "";
-      nav.hidden = !list.length;
-      if (!list.length) return;
+      nav.hidden = active === null;
+      $("empty").hidden = photos.length > 0;
+      // An open collection belongs to Collections, in the menu and the label above its name.
+      for (const a of document.querySelectorAll("[data-nav]")) {
+        if (a.dataset.nav === (active === null ? "highlights" : "collections")) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      }
+      const eyebrow = $("page-eyebrow");
+      eyebrow.textContent = "Photography";
+      if (active === null) return;
+      const back = document.createElement("a"); back.href = ROOT + "collections/"; back.textContent = "← All collections";
+      eyebrow.replaceChildren(back);
       const add = (label, slug, n) => {
         const b = document.createElement("button");
         b.type = "button"; b.setAttribute("aria-pressed", String(active === slug));
@@ -591,7 +601,6 @@
         b.addEventListener("click", () => api.select(slug, true));
         nav.appendChild(b);
       };
-      add("Highlights", null, workPhotos.length);
       for (const c of list) add(c.name, c.slug, c.items.length);
       // Phones: the pills scroll sideways; keep the chosen one in view.
       const on = nav.querySelector('[aria-pressed="true"]');
@@ -611,7 +620,6 @@
         photos = c ? c.items : workPhotos;
         if (c) counter.event(`collection/${c.slug}`, c.name);
         title.replaceChildren(...(c ? [document.createTextNode(c.name)] : allTitle.map((n) => n.cloneNode(true))));
-        $("page-eyebrow").textContent = c ? "Collection" : "Photography";
         $("page-sub").textContent = countOf(photos.length, "photograph");
         tiles.length = 0;
         buildTiles();
